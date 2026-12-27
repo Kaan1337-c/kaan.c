@@ -1,5 +1,5 @@
 (() => {
-  // one scroll is one screen no crumbs
+  // one scroll one screen
   const sections = [...document.querySelectorAll('main > section[id]')].map(el => ({ el, pieces: [...el.querySelectorAll(':scope > .project[id], :scope > [data-part]')] }));
   if (!sections.length) return;
   const split = () => sections.flatMap(({ el: section, pieces }) => pieces.length && section.offsetHeight > innerHeight * 1.2 ? pieces.map((el, i) => ({ el, section, id: i ? el.id : section.id, first: !i })) : [{ el: section, section, id: section.id }]);
@@ -154,7 +154,6 @@
     const index = partOf(location.hash);
     go(index < 0 ? 0 : index, false, 'none');
   });
-  // window got resized nobody panic
   let aligned = true;
   addEventListener('scroll', () => { if (!frame) aligned = Math.abs(scrollY - (bounds[nearest()]?.top ?? 0)) < 5; }, { passive: true });
   addEventListener('resize', () => {

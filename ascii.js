@@ -1,8 +1,8 @@
-// every drawing here is just letters in a trenchcoat
+// everything is letters
 (() => {
   'use strict';
   const TONES = ['#4a4440', '#766e67', '#a39a90', '#cac1b5', '#e9e2d6', '#5c1020', '#861228', '#a81030', '#d0142f', '#ff3b4e'];
-  // outfits for the letters
+  // outfits
   const SETS = {
     midnight: ['#3d3d3d', '#6a6a6a', '#999999', '#c4c4c4', '#ffffff', '#3a3a3a', '#555555', '#727272', '#8f8f8f', '#c9c9c9'],
     graphite: ['#4b4d4d', '#757777', '#a0a2a2', '#c8caca', '#ffffff', '#474949', '#606262', '#7c7e7e', '#979999', '#cfd1d1'],
@@ -13,7 +13,7 @@
   const still = () => reduced.matches || window.portfolioMotionPaused, code = c => c.charCodeAt(0) - 32, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const any = () => 1 + Math.floor(Math.random() * 93), atlases = new Map(), grids = [], pointer = { x: -1e4, y: -1e4, at: -1e9 };
 
-  // fat letters so the titles look chonky
+  // fat letters
   function atlas(w, h, tight, tones = TONES) {
     const key = w + 'x' + h + (tight ? 't' : '') + tones[0];
     if (atlases.has(key)) return atlases.get(key);
@@ -39,7 +39,7 @@
       grids.push(this);
     }
     size(cols, rows, cell, tall = cell * 1.875) {
-      if (!(cell > 0)) return;                                                 // invisible things weigh nothing
+      if (!(cell > 0)) return;
       const r = devicePixelRatio || 1, w = Math.max(3, Math.round(cell * r)), h = Math.max(5, Math.round(tall * r));
       if (cols === this.cols && rows === this.rows && w === this.w && h === this.h) return;
       Object.assign(this, { cols, rows, w, h, cell: w / r, tall: h / r, sheet: atlas(w, h, this.picture.tight, this.tones), glyph: new Uint8Array(cols * rows), tone: new Uint8Array(cols * rows), drawn: new Uint16Array(cols * rows) });
@@ -69,12 +69,12 @@
     }
   }
 
-  // big chunky titles made of themselves
+  // big titles
   const shapes = new Map();
   function shape(letter) {
     if (shapes.has(letter)) return shapes.get(letter);
     if (letter === '%') return ['##..#', '##.#.', '..#..', '.#.##', '#..##'].map(r => [...r].map(c => c === '#'));
-    if (letter === '4') return ['##.##', '##.##', '#####', '...##', '...##'].map(r => [...r].map(c => c === '#'));   // this 4 was cosplaying as a 9 so i drew my own
+    if (letter === '4') return ['##.##', '##.##', '#####', '...##', '...##'].map(r => [...r].map(c => c === '#'));   // my own 4
     const k = 16, p = document.createElement('canvas'), c = p.getContext('2d', { willReadFrequently: true });
     p.width = k * 12; p.height = k * 9;
     c.font = `700 ${k * 8}px Silkscreen`; c.fillText(letter, k, k * 7);
@@ -87,7 +87,6 @@
     shapes.set(letter, s);
     return s;
   }
-  // titles can say other stuff too
   function heading(el) {
     if (el.big) return el.big;
     const canvas = document.createElement('canvas'), name = document.createElement('span'), cells = [], free = el.hasAttribute('data-free');
@@ -114,7 +113,7 @@
 
   window.asciiHeading = heading;
 
-  // the tree with hair loss
+  // bald tree
   const tree = {
     rate: 12,
     fill(g) { const a = g.art; for (let i = 0; i < a.c.length; i++) { g.glyph[i] = a.c.charCodeAt(i) - 32; g.tone[i] = +a.t[i]; } },
@@ -125,10 +124,10 @@
     },
   };
 
-  // 3d stuff one ray per letter pray for the cpu
+  // 3d stuff
   const mark = (x, y) => { const m = art.mark, q = v => clamp((v / m.span + 1) / 2 * (m.n - 1), 0, m.n - 1.001), a = q(x), b = q(y), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, d = m.d, k = j * m.n + i; return ((d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + m.n] * (1 - u) + d[k + m.n + 1] * u) * v) / 100; };
   const round = (x, y, z, a, b, c, r) => { const i = Math.abs(x) - a + r, j = Math.abs(y) - b + r, k = Math.abs(z) - c + r; return Math.hypot(Math.max(i, 0), Math.max(j, 0), Math.max(k, 0)) + Math.min(Math.max(i, j, k), 0) - r; };
-  let opened = 0;                                            // padlock with one leg out
+  let opened = 0;                                            // padlock
   const SOLIDS = {
     lock: {
       far(x, y, z) { const top = y + .36 + opened * .24, ring = top > 0 ? Math.hypot(Math.abs(x) - .44, z) : Math.hypot(Math.hypot(x, top) - .44, z); return Math.min(round(x, y - .42, z, .74, .56, .30, .12), Math.max(ring - .125, y - (x > 0 ? .4 - opened * .86 : .4))); },
@@ -160,7 +159,7 @@
     },
   };
 
-  // the moon going for a swim
+  // moon
   const sea = {
     rate: 10,
     fill(g) { this.step(g, 0); },
@@ -180,20 +179,18 @@
     },
   };
 
-  // wake everybody up
+  // wake up
   const PICTURES = { tree, sea, lock: solid, mark: solid };
   function start() {
     document.querySelectorAll('[data-big]').forEach(heading);
     const mount = canvas => {
-      // picture squeezes into its box like a cat
       const name = canvas.dataset.ascii, grid = new Grid(canvas, PICTURES[name]), box = canvas.parentElement;
       grid.name = name;
       const fit = () => {
         const w = box.clientWidth, h = box.clientHeight, r = devicePixelRatio || 1;
-        // biggest letter that still fits
         const most = (cols, rows, wide = w) => { let n = Math.floor(Math.min(wide / cols, h / rows / 1.8) * r); while (n > 3 && rows * Math.round(n * 1.875) > h * r) n--; return Math.max(3, n) / r; };
         if (w <= 0 || h <= 0) return;
-        if (name === 'tree') {                       // trunk may leave the page its fine
+        if (name === 'tree') {
           const cell = a => most(a.w, a.h, w * 1.18), a = cell(art.tree) >= 4.4 ? art.tree : art.treeSmall;
           if (a !== grid.art) grid.petals = null;
           grid.art = a; grid.size(a.w, a.h, cell(a));
@@ -226,7 +223,7 @@
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') Object.assign(pointer, { x: e.clientX, y: e.clientY, at: performance.now() }); }, { passive: true });
   (document.fonts ? document.fonts.load('700 64px Silkscreen').catch(() => {}) : Promise.resolve()).then(start);
 
-  // where the sad guy sits
+  // sad guy seat
   const stage = document.getElementById('sakura-scene');
   if (stage) {
     window.kanekiBox = () => { const w = stage.clientWidth, h = Math.min(stage.clientHeight, w * 501 / 399), s = h * 399 / 501; return { x: stage.offsetLeft + (innerWidth < 650 ? (w - s) / 2 : w - s), y: stage.offsetTop + stage.clientHeight - h, w: s, h }; };

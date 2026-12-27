@@ -1,9 +1,8 @@
-/* clock dashboard clothes */
+/* clock clothes */
 .ca{position:absolute;inset:0;display:flex;font:14px/1.45 var(--text);color:var(--bone);background:var(--ink);border:1px solid var(--line);overflow:hidden;font-variant-numeric:tabular-nums}
 .ca [hidden]{display:none!important}
 .ca{user-select:none}
 .ca :where(input,.ca-words){user-select:text}
-/* hide the baby widgets they are too loud */
 .ls-view:is([data-state=title],[data-state=locked]) .ca .lw,.ca.is-away .lw{visibility:hidden}
 .ca :where(button,input,select){font:inherit;color:inherit;border-radius:0}
 .ca :where(button){border:0;padding:0;background:none;cursor:pointer;text-align:left}
@@ -289,7 +288,7 @@
 .ca-words li::marker{color:var(--soft);font-weight:400}
 
 .ca.is-still *{animation:none!important;transition:none!important}
-/* small windows go on a diet */
+/* small windows */
 .is-tight .ca-stand{flex-basis:11em}
 .is-tight .ca-studio{grid-template-columns:minmax(0,1fr) 21em}
 .is-tight .ca-grid :is(th,td):not(:first-child){width:5em}
@@ -309,7 +308,7 @@
 .is-lower .ca-library button{height:3.8em}
 .is-lower .ca-foot{margin:0}
 
-/* phones get one column */
+/* phones */
 .is-small{flex-direction:column}
 .is-small .ca-side{width:auto;padding:0;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow:auto hidden;scrollbar-width:none;flex:none}
 .is-small :is(.ca-brand,.ca-status,.ca-now,.ca-side h4){display:none}

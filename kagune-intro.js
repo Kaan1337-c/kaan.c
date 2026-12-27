@@ -1,23 +1,23 @@
-// opening clip turns into letters then the kagune go wild
+// opening movie
 (() => {
   'use strict';
   const ASSETS = 'assets/kagune/';
-  // where the kagune are plugged in
+  // kagune spots
   const WIDE = { roots: [[.44, 1.04], [.66, 1.02]], out: [[-.94, -.34], [.93, -.37]], burst: [[.02, .10], [1.02, .02]], home: [[.13, .08], [.93, .02]] };
   const UPRIGHT = { roots: [[.48, .88], [.64, .88]], out: [[-.62, -.78], [.66, -.75]], burst: [[.30, -.30], [.82, -.34]], home: [[.38, -.26], [.74, -.30]] };
   const NODES = 36;
-  const LAST_SHOT = 20;                          // the last bit of the clip
-  const HOLD = 1.55, PULL = 3, COIL = .34, LUNGE = .13, GAP = .44, GONE = 3.1;   // all in seconds
+  const LAST_SHOT = 20;
+  const HOLD = 1.55, PULL = 3, COIL = .34, LUNGE = .13, GAP = .44, GONE = 3.1;
   const SUB_X = 5, SUB_Y = 6, GLYPHS = 95;
 
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // came from our own page so skip the movie
+  // skip if you came back
   function cameFromInside() {
     try {
       const type = performance.getEntriesByType('navigation')[0]?.type;
-      if (sessionStorage.getItem('portfolio-strike') && (type === 'back_forward' || type === 'navigate' && /^#(projects|contact)$/.test(location.hash))) return true;   // strike js sent you
+      if (sessionStorage.getItem('portfolio-strike') && (type === 'back_forward' || type === 'navigate' && /^#(projects|contact)$/.test(location.hash))) return true;
       const from = new URL(document.referrer);
       return type !== 'reload' && from.origin === location.origin && from.pathname !== location.pathname;
     } catch { return false; }
@@ -46,7 +46,7 @@
   const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
   const seconds = () => performance.now() / 1000;
 
-  // grab the files
+  // grab files
 
   function loadAssets(sources) {
     plate = new Image();
@@ -61,7 +61,7 @@
     video.src = sources.video;
   }
 
-  // opened from disk so use the big chungus file
+  // offline files
   function localAssets() {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
@@ -78,16 +78,15 @@
 
   const assets = (location.protocol === 'file:' ? localAssets() : Promise.resolve({ video: ASSETS + 'intro.mp4?v=2', image: ASSETS + 'idle.webp?v=3' })).then(loadAssets);
 
-  // shaders aka gpu spells
+  // shaders
 
   const HEAD = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
   const FULL = HEAD + 'void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}';
   const HASH = 'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n';
 
-  // last frame but wider
   const FRAME = { left: .4, top: .3388889, width: 1.559375, height: 1.3388889 };
 
-  // he breathes he shakes he is not ok
+  // he is not ok
   const POSE = `
 uniform sampler2D uPlate;
 uniform vec4 uPlateRect;
@@ -96,7 +95,7 @@ const vec2 SIZE=vec2(${FRAME.width},${FRAME.height}),CORNER=vec2(${FRAME.left},$
 vec2 roomUv(vec2 p){return (p-uPlateRect.xy)/uPlateRect.zw;}
 vec2 figureUv(vec2 p){
   vec2 f=roomUv(p)*SIZE-CORNER,foot=vec2(.56,1.06);
-  f=foot+(f-foot)/(1.+uDepth);                    // he stands closer to us personal space is a myth
+  f=foot+(f-foot)/(1.+uDepth);
   f.x*=1.7777778;
   float breath=sin(uTime*1.9)+.22*sin(uTime*3.8+.7);
   float chest=smoothstep(.52,.95,f.y)*(1.-smoothstep(.45,.85,abs(f.x-1.)));
@@ -111,7 +110,7 @@ vec2 figureUv(vec2 p){
 }
 `;
 
-  // ice crystals baked once
+  // ice
   const ICE = HEAD + `
 uniform vec2 uTarget,uSpan;
 uniform float uTall;
@@ -131,14 +130,14 @@ void main(){
   o=vec4((exp(-big.x*24.)+.5*exp(-small.x*17.))/1.5,big.yz,1.);
 }`;
 
-  // clip plus kagune equals tiny picture
+  // tiny picture
   const SCENE = HEAD + HASH + POSE + `
 uniform sampler2D uVideo,uOver,uIce;
 uniform vec2 uTarget,uSpan,uView;
 uniform vec4 uVideoRect;
 uniform float uSoft,uOpen,uReady,uFrost,uGrow,uBeat;
-uniform vec4 uBurst;                              // where the big boom is
-uniform vec2 uPulse,uPointer;                     // heartbeat inside the ice also you
+uniform vec4 uBurst;                              // boom
+uniform vec2 uPulse,uPointer;                     // heartbeat
 out vec4 o;
 float fade(vec2 q,vec4 r){
   if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return 0.;
@@ -156,9 +155,9 @@ vec3 idle(vec2 p,vec2 uv){
   float figure=clamp(s.a*2.-1.,0.,1.);
   vec2 q=roomUv(p);vec3 ice=vec3(0.);
   float away=length(p-uBurst.xy)/uView.y,ahead=smoothstep(-.06,.02,away-uBurst.z/uView.y);
-  float still=uFrost*ahead,blood=uFrost*(1.-ahead);     // only he gets free everybody else stays frozen
+  float still=uFrost*ahead,blood=uFrost*(1.-ahead);
   if(uFrost>.001){
-    // time stops and ice comes from the edges
+    // ice
     vec2 m=min(p,uView-p)/uView.y;
     vec3 big=textureLod(uIce,p/uSpan,0.).rgb;
     float grown=still*smoothstep(0.,.09,uGrow*.86-min(m.x*.75,m.y)-.16*big.y)+blood;
@@ -166,18 +165,16 @@ vec3 idle(vec2 p,vec2 uv){
     q+=(big.yz-.5)*.016*grown;
     ice=(vec3(.46,.66,.98)*line*(.16+.50*big.y)+vec3(.05,.08,.13)*big.z)*grown*still;
     if(blood>.001){
-      // cold edges and warm blood in the cracks
       float ring=exp(-pow((away-uPulse.x)/.13,2.))*uPulse.y,touch=exp(-length(p-uPointer)/uView.y*6.5);
       vec3 vein=mix(vec3(.80,.035,.055),vec3(.20,.30,.52),smoothstep(.55,1.25,away+.25*big.y));
       ice+=blood*(vein*line*(.10+.34*big.y*big.y)+vec3(.040,.010,.018)*big.z+vec3(1.,.07,.06)*line*(ring*(.35+.6*big.z)+touch*.75)+vec3(.30,.01,.02)*(ring*.10+touch*.10)*big.y);
     }
-    ice+=vec3(.8,.92,1.)*step(.9972,hash(floor(p/uView.y*170.)))*(.8*still+.45*blood);   // dust just hanging out
+    ice+=vec3(.8,.92,1.)*step(.9972,hash(floor(p/uView.y*170.)))*(.8*still+.45*blood);   // dust
     ice+=vec3(1.,.06,.04)*heat*(line*1.5+.22)*(still+blood*.6);
   }
   vec4 r=textureLod(uPlate,clamp(q,0.,1.),2.2*max(still,blood));
   vec3 room=mix(r.rgb,vec3(.035,.035,.055),clamp(r.a*2.-1.,0.,1.));
   room=mix(room,mix(vec3(.60,.80,1.16),vec3(.86,.62,.74),blood)*dot(room,L),max(still,blood)*.92)*mix(1.,.5,uPose)+ice;
-  // room goes dark coat stays visible
   vec3 him=s.rgb*(1.+uPose*.75*smoothstep(.30,.08,dot(s.rgb,L)));
   him=mix(him,him*vec3(.80,.90,1.08),still*.6)+vec3(.9,.05,.04)*uBeat*uFrost*smoothstep(.10,.30,abs((p.x-uVideoRect.x)/uVideoRect.z-.57))*.20;
   vec3 c=mix(room,him,figure);
@@ -188,16 +185,14 @@ vec3 idle(vec2 p,vec2 uv){
 void main(){
   vec2 uv=gl_FragCoord.xy/uTarget,p=uv*uSpan;
   vec4 over=texture(uOver,uv);
-  // the boom bends the picture
   vec2 d=p-uBurst.xy;float far=length(d),ring=uBurst.w*exp(-pow((far-uBurst.z)/(uView.y*.075),2.));
   p-=d/max(far,1.)*ring*uView.y*.05;
-  // zero is clip one is idle picture nobody will notice
   vec3 base=uSoft<=0.?clip(p):uSoft>=1.?idle(p,uv):mix(clip(p),idle(p,uv),uSoft);
   base+=ring*(vec3(1.,.16,.10)*(.10+.75*dot(base,vec3(.4)))+vec3(.10,.02,.02));
   o=vec4(base*(1.-over.a)+over.rgb,1.);
 }`;
 
-  // find the letter that looks the most like it
+  // pick a letter
   const CELLS = HEAD + HASH + `
 uniform sampler2D uScene,uFeatures,uPrevious;
 uniform vec2 uGrid;
@@ -223,7 +218,6 @@ void main(){
   sum/=${SUB_X * SUB_Y}.;level/=${SUB_X * SUB_Y}.;
   float mean=level*uFull,best=1e9,kept=1e9,taste=hash(vec2(cell)*1.37+.5);int glyph=0;
   int before=int(texelFetch(uPrevious,cell,0).a*255.+.5);
-  // gpu is tired so cells take turns
   bool wait=((cell.x>>3)+(cell.y>>3)+uTurn&1)==1&&(before>0||level<.03);
   if(wait)glyph=before;
   else for(int g=0;g<${GLYPHS};g++){
@@ -231,7 +225,6 @@ void main(){
     for(int i=0;i<7;i++)d+=dot(t[i],texelFetch(uFeatures,ivec2(i,g),0));
     vec4 f=texelFetch(uFeatures,ivec2(7,g),0);
     d+=dot(t[7].xy,f.xy);
-    // similar letters take turns so it looks random
     float cost=f.w-2.*d+TONE*(mean-f.z)*(mean-f.z)+.42*fract(float(g)*.6180340+taste);
     if(cost<best){best=cost;glyph=g;}
     if(g==before)kept=cost;
@@ -260,7 +253,7 @@ float noise(vec2 p){
   vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
-// holes burn through it
+// burn
 float ash(vec2 p,float burn,inout vec3 c){
   if(burn<=0.)return 1.;
   float n=noise(p*1.1)*.42+noise(p*2.7+5.)*.33+noise(p*7.3+9.)*.25,e=(n-.18)/.64-burn*1.16+.08;
@@ -271,14 +264,14 @@ float ash(vec2 p,float burn,inout vec3 c){
 float fbm(vec2 p){return noise(p)*.55+noise(p*2.13+7.1)*.29+noise(p*4.31+3.7)*.16;}
 void main(){
   float s=vUv.x,v=vUv.y,kind=vInfo.y,heat=vInfo.z,burn=vInfo.w;
-  if(kind>4.5){                                   // letters it falls apart into
+  if(kind>4.5){
     int g=int(vInfo.x+.5);
     float m=texture(uAtlas,(vec2(g%16,g/16)+clamp(vUv*.5+.5,.02,.98))/vec2(16.,6.)).r;
     vec3 c=mix(vec3(.42,.02,.03),mix(vec3(1.,.16,.07),vec3(1.,.72,.50),smoothstep(.75,1.,heat)),smoothstep(0.,.55,heat));
     float a=m*smoothstep(0.,.25,heat);
     o=vec4(c*a,a*.75);return;
   }
-  if(kind>3.5){                                   // shell crumbs still hot
+  if(kind>3.5){
     float rim=1.-min(v+1.,(1.-v-2.*abs(s))/2.236)/.62,a=smoothstep(0.,.3,heat);
     o=vec4(mix(vec3(.055,.012,.030),vec3(1.,.24,.07)*1.1,smoothstep(.35,1.,rim)*heat),1.)*a;return;
   }
@@ -286,7 +279,6 @@ void main(){
     float a=exp(-dot(vUv,vUv)*3.5)*heat*smoothstep(1.,.7,length(vUv));
     o=vec4(vec3(1.,.27,.12)*a,a*.6);return;
   }
-  // behind him so you cant see it
   float seen=1.;
   if(vInfo.x>.004)seen=1.-vInfo.x*clamp(texture(uPlate,clamp(figureUv(gl_FragCoord.xy*uPixel),0.,1.)).a*2.-1.,0.,1.);
   if(kind>.2&&kind<.4){float a=1.-abs(v);o=vec4(vec3(.62,.035,.03)*a*a*heat*(1.-burn)*smoothstep(0.,3.,s),0.);return;}
@@ -299,7 +291,7 @@ void main(){
   vec3 side=vec3(-t.y,t.x,0.),front=vec3(t,0.);
   float up=sqrt(max(0.,1.-v*v));
   vec3 key=normalize(vec3(-.45,-.75,.62)),window=normalize(vec3(.86,-.30,.38));
-  if(kind>1.5){                                   // legs thin and shiny
+  if(kind>1.5){                                   // legs
     vec3 n=normalize(side*v+vec3(0.,0.,up*.9));
     float grain=noise(vec2(s*30.,v*3.));
     vec3 c=mix(vec3(.085,.020,.075),vec3(.030,.008,.035),s);
@@ -312,12 +304,12 @@ void main(){
   }
   float seed=(kind-1.)*170.,flow=uTime*.35;
   float plate=s+.46*v*v-.16*v,f=fract(plate),id=floor(plate);
-  float point=1.-smoothstep(2.2,4.2,s);           // the tip is one big needle
-  // plates stacked like roof tiles
+  float point=1.-smoothstep(2.2,4.2,s);           // tip
+  // plates
   float lift=mix(smoothstep(0.,.16,f)*.5-.62*smoothstep(.55,1.,f),0.,point);
   float dents=fbm(vec2(plate*5.+seed,v*6.))-.5;
   vec3 n=normalize(side*(v+dents*.22)+front*(lift+dents*.25)+vec3(0.,0.,up+.05));
-  // shell on top raw meat below yummy
+  // shell and meat
   float teeth=-.02+.62*abs(fract(plate*1.+.18)-.5)+.12*(noise(vec2(plate*9.+seed,1.))-.5);
   float shell=max(1.-smoothstep(teeth-.03,teeth+.03,v),point);
   float lit=max(dot(n,key),0.),fill=max(dot(n,window),0.);
@@ -333,9 +325,9 @@ void main(){
   flesh+=vec3(1.,.13,.05)*vein*(.55+.5*heat)*beat+vec3(1.,.42,.20)*smoothstep(.70,.80,web)*.5*beat;
   flesh+=vec3(1.,.8,.75)*pow(max(dot(reflect(-key,normalize(n+dents*.5)),vec3(0.,0.,1.)),0.),30.)*.22;
   vec3 c=mix(flesh,horn,shell);
-  c*=mix(.30+.70*smoothstep(0.,.13,f),1.,point);  // dark line under the plate
+  c*=mix(.30+.70*smoothstep(0.,.13,f),1.,point);
   c*=1.-.55*smoothstep(.0,.08,v-teeth)*(1.-smoothstep(.08,.24,v-teeth))*(1.-point);
-  // seams on fire
+  // seams
   float third=mod(id,3.);
   float seam=third<.5?f:(third>1.5?f-1.:9.);
   float ragged=(noise(vec2(v*7.+seed,id))-.5)*.10;
@@ -365,12 +357,11 @@ void main(){
   vec4 ink=texelFetch(uInk,c,0),back=texelFetch(uBack,c,0),real=textureLod(uReal,(vec2(p)+.5)/uRatio/uSpan,0.);
   int g=int(ink.a*255.+.5);
   float m=texelFetch(uAtlas,ivec2(g%16,g/16)*uCell+p-c*uCell,0).r;
-  // letter borrows its color from the picture behind
   const vec3 L=vec3(.299,.587,.114);
   vec2 at=(vec2(p)+.5)/(uGrid*vec2(uCell));
   vec3 pic=textureLod(uScene,at,0.).rgb;
   float level=dot(pic,L),edge=level-dot(textureLod(uScene,at,2.6).rgb,L);
-  pic*=clamp(1.+1.5*edge/(level+.06),.25,1.7);    // sharp lines
+  pic*=clamp(1.+1.5*edge/(level+.06),.25,1.7);
   float grey=dot(pic,vec3(1./3.)),light=pow(clamp((dot(pic,L)-.018)/.86,0.,1.),.66);
   pic=max(grey+(pic-grey)*1.45,0.);
   vec3 sharp=pic/max(max(pic.r,max(pic.g,pic.b)),.02)*(.12+.95*light);
@@ -378,7 +369,7 @@ void main(){
   vec3 text=mix(back.rgb*.25+pic*.34,letter,m);
   vec3 body=real.rgb*.66+letter*m*(.56*real.a);
   if(uSolid>0.)o=vec4(text*(1.-real.a)+body,1.);
-  else o=mix(vec4(body,real.a),real,step(hash(vec2(c)*.713),uFree));   // outside its meat not letters
+  else o=mix(vec4(body,real.a),real,step(hash(vec2(c)*.713),uFree));
 }`;
 
   // thicc glass
@@ -396,7 +387,7 @@ void main(){
   vCracked=kind>.5?1.:1.-smoothstep(uCrack-110.*unit,uCrack,dist+(r.w-.5)*150.*unit);
   float t;
   vec3 drift;
-  if(kind<.5){                                    // close pieces fly far pieces just give up
+  if(kind<.5){
     t=max(0.,uFall-(1.-near)*(.03+.34*r.w*r.w)-dist*.00010/unit);
     drift=vec3(dir*(near*(420.+900.*r.y)+30.*r.y),near*(500.+1300.*r.x)+60.*r.x);
   }else if(kind<1.5){t=max(0.,uHit);drift=vec3(dir*(200.+1100.*r.y)+vec2(0.,-420.*r.z),900.*r.x);}
@@ -429,7 +420,7 @@ uniform float uFlash,uRatio,uShadow;
 in vec2 vUv,vBevel;in vec3 vWorld,vNormal;in vec4 vRandom;
 in float vEdge,vLine,vCracked,vAlpha,vClear,vSide,vKind;
 out vec4 o;
-vec3 room(vec3 r){                                // fake reflections windows and red stuff
+vec3 room(vec3 r){                                // reflections
   float bars=smoothstep(.10,.16,abs(fract(r.x*3.1+.15)-.5));
   float panes=smoothstep(.02,.16,r.x)*(1.-smoothstep(.80,.96,r.x))*smoothstep(.34,.18,r.y)*smoothstep(-.80,-.62,r.y);
   vec3 c=vec3(1.45,1.62,2.0)*panes*bars;
@@ -448,7 +439,6 @@ void main(){
   vec3 nb=normalize(n+vec3(vBevel,0.)*cut*(.55+.9*vLine)+vec3(vRandom.xy-.5,0.)*.035*vCracked);
   vec3 mirror=reflect(-eye,nb);
   float facing=max(dot(nb,eye),0.),fresnel=.045+.955*pow(1.-facing,5.);
-  // picture behind but bent like a spoon
   vec2 bend=(vRandom.zw-.5)*.011*vCracked+nb.xy*.016*vCracked,split=vBevel*cut*.010;
   vec3 picture=vec3(texture(uPicture,vUv+bend+split).r,texture(uPicture,vUv+bend).g,texture(uPicture,vUv+bend-split).b);
   if(vKind>.5)picture=vec3(0.);
@@ -457,20 +447,19 @@ void main(){
   float alpha=solid;
   vec3 shine=room(mirror)*(fresnel*1.5+.035*vCracked);
   shine+=vec3(1.,.98,.95)*pow(max(dot(mirror,normalize(vec3(-.35,-.62,.70))),0.),260.)*1.6*vCracked;
-  // cracks have a bright side and a sad side
+  // cracks
   float width=(.35+1.15*vLine)*unit,line=(1.-smoothstep(width*.5,width*.5+.9/uRatio,px))*vCracked*flat_;
   float toward=dot(normalize(vBevel+1e-5),normalize(vec2(-.5,-.85)));
   c*=1.-.75*cut*smoothstep(.2,-.6,toward)*vLine;
   shine+=vec3(.88,.96,1.)*line*(.10+.75*vLine)*(.45+.55*smoothstep(-.5,.8,toward));
   shine+=vec3(.55,.80,.85)*cut*smoothstep(-.1,.9,toward)*.30*vLine;
-  // glass powder where it hit
   vec2 q=vUv*uView-uImpact;float near=length(q)/unit,a=atan(q.y,q.x);
   if(flat_>0.&&vCracked>0.){
     float grit=hash(floor(q*uRatio/1.5)),hair=pow(1.-abs(fract(a*7.3+hash(vec2(floor(near/16.),2.))*.6)*2.-1.),24.);
     shine+=vec3(.9,.96,1.)*(step(.55,grit)*exp(-near/20.)*.9+hair*exp(-near/75.)*.5*step(.3,hash(vec2(floor(a*7.3),floor(near/16.)))))*(1.-.6*vClear);
   }
   shine+=vec3(1.,.72,.66)*uFlash*exp(-near/190.)*flat_;
-  if(vSide>.5){                                   // the cut edge green and fancy
+  if(vSide>.5){                                   // cut edge
     float glow=.30+.70*abs(n.x*.35-n.y*.9);
     c=vec3(.10,.25,.24)*glow;alpha=.72;
     shine+=vec3(.42,.78,.76)*glow*(.25+.75*hash(vec2(floor(vRandom.x*90.),floor(vUv.x*uView.x/9.))))*.50+room(mirror)*.16;
@@ -481,7 +470,7 @@ void main(){
   o=vec4(c*mix(1.,solid,vClear*step(vSide,.5))+shine,alpha)*vAlpha;
 }`;
 
-  // give everything to the gpu and pray
+  // gpu pls
   function programsFrom(sources) {
     const started = Object.entries(sources).map(([name, [vertex, fragment]]) => {
       const p = gl.createProgram(), shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
@@ -587,7 +576,6 @@ void main(){
       const box = new Float32Array(SUB_X * SUB_Y), weight = new Float32Array(SUB_X * SUB_Y);
       for (let y = 0; y < cellH; y++) for (let x = 0; x < cellW; x++) {
         const value = data[(((g >> 4) * cellH + y) * c.width + (g % 16) * cellW + x) * 4] / 255;
-        // blur it a bit so almost counts as yes
         for (const [dx, dy, w] of [[0, 0, .5], [-.8, 0, .125], [.8, 0, .125], [0, -.8, .125], [0, .8, .125]]) {
           const sx = clamp(Math.floor((x + .5 + dx) / cellW * SUB_X), 0, SUB_X - 1), sy = clamp(Math.floor((y + .5 + dy) / cellH * SUB_Y), 0, SUB_Y - 1);
           box[sy * SUB_X + sx] += value * w;
@@ -597,7 +585,6 @@ void main(){
       let mean = 0, square = 0;
       box.forEach((v, i) => { v /= weight[i] || 1; table[g * 32 + i] = v; mean += v / box.length; square += v * v; });
       table[g * 32 + 30] = mean;
-      // no quotes in flat places they look weird
       table[g * 32 + 31] = square + ('?^`"\'0123456789'.includes(String.fromCharCode(32 + g)) ? .12 : 0);
       means.push(mean);
     }
@@ -652,7 +639,6 @@ void main(){
     kagune.forEach(k => { k.nodes = null; });
   }
 
-  // tall screens get fades
   function pictureRect(focus, zoom = 1) {
     const aspect = 16 / 9;
     let h = H, w = H * aspect;
@@ -664,7 +650,7 @@ void main(){
     return [x, h >= H ? (H - h) / 2 : (H - h) * .42, w, h];
   }
 
-  // one camera man for everything
+  // camera
   let frameRect = [0, 0, 1, 1], plateRect = [0, 0, 1, 1];
   const BEATS = [.42, 1];
   const heartbeat = t => t > HOLD ? 0 : BEATS.reduce((sum, at) => sum + (t > at ? smooth((t - at) / .06) * Math.exp(-(t - at) * 4.2) : 0), 0) + smooth((t - HOLD + .22) / .22) * 1.1;
@@ -672,7 +658,6 @@ void main(){
   function moveCamera(now) {
     const from = pictureRect(.5), resting = state === 'load' || state === 'video';
     const travelled = resting ? 0 : 1 - Math.pow(1 - clamp((now - idleAt - HOLD) / PULL), 3);
-    // camera creeps closer like a creep
     const t = now - idleAt, closer = resting ? 0 : .045 * smooth(t / HOLD) * (1 - travelled) + .012 * heartbeat(t);
     const cx = from[0] + from[2] * .56, cy = from[1] + from[3] * .45;
     from.splice(0, 4, cx + (from[0] - cx) * (1 + closer), cy + (from[1] - cy) * (1 + closer), from[2] * (1 + closer), from[3] * (1 + closer));
@@ -688,18 +673,18 @@ void main(){
   // kagune
 
   const baseWidth = () => clamp(Math.min(W, H) * .064, 24, 104);
-  const profile = s => Math.pow(Math.max(0, 1 - Math.pow(s, 1.55)), .85) * (.9 + .1 * smooth(s * 4));   // fat at the start pointy at the end
+  const profile = s => Math.pow(Math.max(0, 1 - Math.pow(s, 1.55)), .85) * (.9 + .1 * smooth(s * 4));
   const FLOATS = 10;
   const mesh = { data: new Float32Array(FLOATS * 36000), count: 0 };
-  // his outline roughly i tried
+  // his outline
   const FIGURE = [[.29, 1.1], [.32, .85], [.4, .8], [.375, .66], [.36, .53], [.38, .43], [.4, .28], [.42, .17], [.46, .05], [.55, -.03], [.63, -.02], [.71, .06], [.77, .2], [.8, .42], [.77, .55], [.7, .62], [.7, .74], [.77, .84], [.82, 1.1]];
 
-  // random wobble
+  // wobble
   function drift(t, seed) {
     const i = Math.floor(t), f = smooth(t - i);
     return lerp(rnd(i, seed), rnd(i + 1, seed), f) * 2 - 1;
   }
-  // wobble that never sleeps
+  // more wobble
   const sway = (t, seed) => (Math.sin(t + seed * 1.7) + .62 * Math.sin(t * 1.618 + seed * 2.9)) / 1.62;
 
   const inFrame = (u, v) => [frameRect[0] + u * frameRect[2], frameRect[1] + v * frameRect[3]];
@@ -717,7 +702,7 @@ void main(){
     return inside;
   }
 
-  // kagune dont walk through him thats rude
+  // go around him
   function around(k, x, y) {
     const side = sideOf(k), room = baseWidth() * 1.4, [cx, cy] = inFrame(.585, .33), a = .235 * frameRect[2] + room, b = .39 * frameRect[3] + room;
     const border = inFrame(side < 0 ? .30 : .80, 0)[0] + side * room, low = smooth((y - inFrame(0, .70)[1]) / (.2 * frameRect[3]));
@@ -734,7 +719,7 @@ void main(){
     return [x, y];
   }
 
-  // they want your mouse
+  // your mouse
   const prey = now => {
     const wander = pointer.drift;
     return [lerp(pointer.x, inFrame(.57, 0)[0], wander * .45) + wander * sway(now * .52, 3) * W * .22, pointer.y + wander * sway(now * .44, 7) * H * .16];
@@ -743,14 +728,11 @@ void main(){
   function aim(k, now) {
     const near = Math.min(W, H), side = sideOf(k), seed = 3 + k.index * 5, [px, py] = prey(now);
     const [hx, hy] = around(k, px, py);
-    // one hunts the other one helps
     const [ox, oy] = inFrame(...stance().home[k.index]), [wx, wy] = around(k, ox + (px - ox) * .5, oy + (py - oy) * .5), rest = inFrame(side < 0 ? .40 : .67, 0)[0], lead = smooth(k.lead), both = 1 - Math.abs(k.lead * 2 - 1);
     let x = lerp(side < 0 ? Math.min(wx, rest) : Math.max(wx, rest), hx + side * both * near * .06, lead) + sway(now * .83, seed) * near * lerp(.095, .02, lead);
     let y = lerp(wy, hy, lead) + sway(now * .71, seed + 2) * near * lerp(.08, .018, lead);
-    // no space so they look down at you
     const beside = side < 0 ? inFrame(.30, 0)[0] : W - inFrame(.80, 0)[0];
     y = Math.min(y, lerp(inFrame(0, upright() ? .22 : .30)[1], H, smooth((beside / near - .3) / .3)));
-    // dont choke yourself
     const [rx, ry] = anchor(k.index), d = Math.hypot(x - rx, y - ry) || 1, least = near * .6;
     if (d < least) { x = rx + (x - rx) / d * least; y = ry + (y - ry) / d * least; }
     const edge = baseWidth() * .7;
@@ -759,7 +741,7 @@ void main(){
 
   const turnTo = (from, to) => { const d = (to - from) % (Math.PI * 2); return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d; };
 
-  // hit left then hit right
+  // left right punch
   const contact = k => [strike.x + k.order * sideOf(k) * Math.min(W, H) * .07, strike.y + k.order * Math.min(W, H) * .05];
 
   function sprout(k) {
@@ -773,12 +755,12 @@ void main(){
     k.front = NODES;
   }
 
-  // what does it want today
+  // what does it want
   function intent(k, t) {
     const near = Math.min(W, H), [rx, ry] = anchor(k.index), since = t - idleAt - HOLD, tip = k.tip;
     const will = { goal: aim(k, t), pin: null, pull: lerp(3.7, 4.6, k.lead), damp: .92, top: near * 2.2, body: 1, wave: 1, tempo: 1, look: 1, tense: 0 };
     k.grown = smooth((since + .16 - k.index * .07) / .7);
-    // pop out like wings
+    // pop out
     const over = 1 - smooth((since - .5 - k.index * .1) / 1.1);
     if (over > 0) {
       const [ex, ey] = inFrame(...stance().burst[k.index]);
@@ -791,7 +773,7 @@ void main(){
     if (state !== 'strike') return will;
     const hit = t - (strikeAt + COIL + LUNGE + k.order * GAP);
     will.look = 0;
-    if (hit < -LUNGE) {                      // charge it like a spring
+    if (hit < -LUNGE) {                      // charge
       const back = smooth((t - strikeAt) / (COIL * .75)), side = sideOf(k);
       const [bx, by] = around(k, lerp(strike.x, rx, .5) + side * near * .12, lerp(strike.y, ry, .35) - near * .24);
       will.goal = [lerp(will.goal[0], bx, back), lerp(will.goal[1], by, back)];
@@ -806,7 +788,7 @@ void main(){
       will.body = 6;
       will.wave = .15;
       will.tense = u;
-    } else {                                 // ouch then push harder
+    } else {                                 // ouch
       const [cx, cy] = contact(k), l = Math.hypot(rx - cx, ry - cy) || 1, back = Math.sin(clamp(hit / .16) * Math.PI) * near * .05;
       will.pin = [cx + (rx - cx) / l * back + (Math.random() - .5) * 3, cy + (ry - cy) / l * back + (Math.random() - .5) * 3];
       will.body = 2.6;
@@ -817,7 +799,7 @@ void main(){
     return will;
   }
 
-  // one long curve from back to head
+  // body curve
   function stepRooted(k, t, h) {
     const near = Math.min(W, H), will = intent(k, t), tip = k.tip, [rx, ry] = anchor(k.index), [ox, oy] = stance().out[k.index];
     if (will.pin) {
@@ -832,27 +814,24 @@ void main(){
       if (v > will.top) { tip.vx *= will.top / v; tip.vy *= will.top / v; }
       tip.x += tip.vx * h; tip.y += tip.vy * h;
     }
-    // too close so scorpion mode
     const close = will.pin || upright() ? 0 : k.grown * smooth((near * 1.0 - Math.hypot(tip.x - rx, tip.y - ry)) / (near * .42));
-    // body follows the head like a train
     const long = near * .3, sx = rx + ox * near * .42, sy = Math.min(ry + oy * near * .42, tip.y + near * .5) - near * (upright() ? .1 : .16 + .42 * close);
     const tx = tip.x - sx, ty = tip.y - sy, off = turnTo(k.heading, Math.atan2(ty, tx));
     k.heading += clamp((Math.cos(k.heading) * tip.vy - Math.sin(k.heading) * tip.vx) / long, -7, 7) * h;
     k.heading += off * (1 - Math.exp(-h * (2.2 + 2.6 * Math.abs(off)))) * clamp(Math.hypot(tx, ty) / (near * .3));
     let hx = Math.cos(k.heading), hy = Math.sin(k.heading);
-    if (will.look > 0) {                     // head looks at you hi
+    if (will.look > 0) {
       const px = pointer.x - tip.x, py = pointer.y - tip.y, d = Math.max(Math.hypot(px, py), near * .16);
       hx += px / d * .85 * will.look; hy += py / d * .85 * will.look;
       const l = Math.max(Math.hypot(hx, hy), .3);
       hx /= l; hy /= l;
     }
 
-    // swings around him to reach the other side
     const across = state === 'strike' ? smooth(-sideOf(k) * (tip.x - rx) / (near * .6)) : 0;
     const reach = Math.hypot(tip.x - rx, tip.y - ry), a = reach * .46 + near * (.16 * close + .5 * across), b = reach * .34 + near * .26 * close, wall = baseWidth() * (upright() ? .4 : 1);
     const p1 = [rx + ox * a, ry + oy * a - near * (.14 * close + .10 * across)], p2 = [clamp(tip.x - hx * b, wall, W - wall), tip.y - hy * b];
     const inside = clamp(p1[0], wall, W - wall);
-    p1[1] -= Math.abs(p1[0] - inside) * .7;  // no space go up
+    p1[1] -= Math.abs(p1[0] - inside) * .7;
     p1[0] = inside;
     const speed = Math.hypot(tip.vx, tip.vy) / near;
     k.phase += h * (1.05 + Math.min(speed, 2.5) * .9) * will.tempo;
@@ -866,7 +845,6 @@ void main(){
     const line = measurePath(curve), n = k.nodes, last = NODES - 1;
     k.length = line.total;
     k.tense = will.tense;
-    // it has bones please dont fold it
     const place = n.map((_, i) => alongPath(line, line.total * i / last)), segment = line.total / last;
     let turned = Math.atan2(oy, ox), [x0, y0] = place[0];
     for (let i = 1; i <= last; i++) {
@@ -889,7 +867,7 @@ void main(){
     k.head = n[last];
   }
 
-  // ripped off so now its a heavy rope
+  // heavy rope
   function stepLoose(k, t, h) {
     const near = Math.min(W, H), u = near / 1000, n = k.nodes, last = NODES - 1;
     const since = t - breakAt, limp = smooth((since - .8) / .45), turn = k.exit.angle + k.exit.side * since * 2.7, radius = near * lerp(.3, .62, smooth(since / .7));
@@ -910,7 +888,7 @@ void main(){
       }
       p.vx = (p.vx + ax * h) * fade;
       p.vy = (p.vy + ay * h) * fade;
-      const across = (p.vx * nx + p.vy * ny) * (1 - sideways);   // slides easy drags hard
+      const across = (p.vx * nx + p.vy * ny) * (1 - sideways);
       p.vx -= nx * across;
       p.vy -= ny * across;
       const v = Math.hypot(p.vx, p.vy);
@@ -951,7 +929,7 @@ void main(){
     const steps = Math.max(1, Math.ceil(dt * 170)), h = dt / steps, step = state === 'break' ? stepLoose : stepRooted;
     kagune.forEach(k => { if (!k.nodes) sprout(k); });
     for (let i = 1; i <= steps; i++) kagune.forEach(k => step(k, now - dt + h * i, h));
-    // stays behind him until punching time
+    // behind him
     kagune.forEach(k => {
       if (state === 'idle') k.front = NODES;
       if (state === 'strike') { const first = k.nodes.findIndex((p, i) => i > 3 && !insideFigure(p.x, p.y)); if (first > 0) k.front = Math.min(k.front, first); }
@@ -965,7 +943,7 @@ void main(){
     return { path, lengths, total: lengths[lengths.length - 1] };
   }
 
-  function smoothPath(points) {              // catmull rom sounds like a cat but its a curve
+  function smoothPath(points) {
     const out = [], n = points.length;
     for (let i = 0; i < n - 1; i++) {
       const a = points[Math.max(0, i - 1)], b = points[i], c = points[i + 1], d = points[Math.min(n - 1, i + 2)];
@@ -987,7 +965,7 @@ void main(){
     return [lerp(path[lo][0], path[hi][0], t), lerp(path[lo][1], path[hi][1], t)];
   }
 
-  // everybody exit to your own side
+  // exit
   function planExit(k) {
     const n = k.nodes, a = n[NODES - 6], b = n[NODES - 1];
     k.exit = { angle: Math.atan2(b.y - a.y, b.x - a.x), side: (k.index ? -1 : 1) * (strike.x > W / 2 ? -1 : 1), length: k.length };
@@ -1002,7 +980,7 @@ void main(){
     mesh.count++;
   }
 
-  // a ribbon that thinks its a body
+  // ribbon
   function ribbon(samples, kind, heat, widen = 1, ox = 0, oy = 0) {
     const put = (p, v) => vertex(p.x - p.ty * p.w * widen * v + ox, p.y + p.tx * p.w * widen * v + oy, p.s, v, p.tx, p.ty, p.behind, kind, heat, p.burn);
     for (let i = 0; i < samples.length - 1; i++) {
@@ -1023,7 +1001,7 @@ void main(){
     return list;
   }
 
-  // count from the tip again trust me
+  // draw it
   function drawBody(k, now) {
     const line = measurePath(smoothPath(k.nodes)), total = line.total, loose = state === 'break', since = now - breakAt;
     if (total < 20) return null;
@@ -1033,7 +1011,6 @@ void main(){
     let s = 0;
     for (let d = total; ; d = Math.max(0, d - step)) {
       const [x, y] = alongPath(line, d), q = d / total;
-      // breathe in breathe out roll a bit
       const w = Math.max(.3, base * volume * profile(q) * (1 + .03 * Math.sin(now * 1.6 - q * 5 + k.index) + k.tense * q * .75) * lerp(1, .85 + 1.75 * q, close));
       const burn = loose ? clamp((since - .78 - q * .72 - k.index * .1) / .58) : 0;
       body.push({ x, y, w, s, burn, behind: k.nodes[Math.round(q * (NODES - 1))].behind });
@@ -1055,7 +1032,7 @@ void main(){
       const id = next--;
       if (id < 4 || id % 2 || p.w < 5) continue;
       for (const flank of [-1, 1]) {
-        // little legs doing the wave
+        // little legs
         const swing = Math.sin(id * .62 + k.stride + (flank > 0 ? 1.4 : 0)) * .16 - clamp(speed / 1600) * .4, long = flank * (k.index ? -1 : 1) > 0 ? 1.12 : .84;
         const nx = -p.ty * flank, ny = p.tx * flank, point = (out, along) => [p.x + (nx * out + p.tx * along) * p.w, p.y + (ny * out + p.ty * along) * p.w];
         const a = point(.72, -.05), b = point(1.35 + .42 * long, -.32 + swing), c = point(1.05 + 1.2 * long, .95 + swing * 1.5), leg = [];
@@ -1070,7 +1047,7 @@ void main(){
     return body;
   }
 
-  // ashes and leftover letters
+  // ashes
   const dust = [];
 
   function crumble(body, k, dt) {
@@ -1097,7 +1074,6 @@ void main(){
       const e = dust[i], light = e.kind !== 4;
       e.age += dt;
       if (e.age >= e.life) { dust[i] = dust[dust.length - 1]; dust.pop(); continue; }
-      // hot air up flakes down
       const swirl = Math.sin(e.y / (70 * unit) + now * 2.3 + e.seed) * 260 * unit, drag = Math.exp(-dt * (light ? 2.4 : 1.1));
       e.vx = (e.vx + swirl * dt) * drag;
       e.vy = (e.vy + (light ? -330 : 640) * unit * dt) * drag;
@@ -1135,7 +1111,7 @@ void main(){
     gl.uniform1f(u.uTime, now % 1000);
     gl.uniform1f(u.uPose, resting ? 0 : smooth((t - HOLD) / 2.2));
     gl.uniform1f(u.uDepth, resting ? 0 : .05 * smooth(t / HOLD));
-    // he screams until no air left
+    // he screams
     gl.uniform1f(u.uTremble, resting ? 0 : smooth(t / .25) * Math.exp(-Math.max(0, t - HOLD) * .6) + (strikeAt ? .8 : 0));
   }
 
@@ -1175,7 +1151,7 @@ void main(){
 
   const GLASS_FLOATS = 17;
 
-  // cracks like when you drop your phone
+  // crack it
   function buildGlass() {
     const far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - strike.x, y - strike.y))) * 1.25;
     const rays = 17, radii = [0], seed = Math.random() * 100, turn = Math.random() * 7;
@@ -1187,7 +1163,6 @@ void main(){
       const r = radii[ring] * (ring && ring < radii.length - 1 ? .74 + rnd(ray * 5 + ring * 3, seed + 9) * .52 : 1);
       return [strike.x + Math.cos(angle) * r, strike.y + Math.sin(angle) * r];
     };
-    // both neighbors get the same edge no fighting
     const rough = (a, b, id, line, back) => {
       const n = 3, l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / (l || 1), ny = (b[0] - a[0]) / (l || 1), list = [];
       for (let i = 0; i <= n; i++) {
@@ -1237,7 +1212,7 @@ void main(){
       const c = middle(poly), r = [Math.random(), Math.random(), Math.random(), Math.random()];
       const near = Math.exp(-Math.hypot(c[0] - strike.x, c[1] - strike.y) / (H * .42));
       return { poly, c, r, forward: near * (500 + 1300 * r[0]) + 60 * r[0] };
-    }).sort((a, b) => a.forward - b.forward).forEach(({ poly, c, r }) => {   // far ones first
+    }).sort((a, b) => a.forward - b.forward).forEach(({ poly, c, r }) => {
       const turnSign = Math.sign(signed(poly)) || 1, h = depth / 2;
       poly.forEach((p, i) => {
         const q = poly[(i + 1) % poly.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
@@ -1246,7 +1221,7 @@ void main(){
         for (const [v, z] of [[p, -h], [q, -h], [p, h], [p, h], [q, -h], [q, h]]) put(v[0], v[1], z, c, r, 1, line, 0, nx, ny, 0, nx, ny);
       });
     });
-    // tiny glass bits jump early
+    // tiny bits
     const chip = (x, y, size, kind) => {
       const c = [x, y], r = [Math.random(), Math.random(), Math.random(), Math.random()], turn0 = Math.random() * 7;
       const p = [0, 1, 2].map(i => { const a = turn0 + i * 2.1 + Math.random() * .9, s = size * (.4 + Math.random() * .9); return [x + Math.cos(a) * s, y + Math.sin(a) * s]; });
@@ -1345,7 +1320,6 @@ void main(){
     gl.bindVertexArray(shards.vao);
     const u = use(programs.glass, { uPicture: textures.picture });
     const since = now - impactAt;
-    // first hit cracks second hit ends it
     const first = shards.far * (.26 * smooth(since / .05) + .20 * smooth((since - .08) / .5));
     const second = secondHit ? shards.far * 1.5 * smooth((now - secondHit) / .09) : 0;
     gl.uniform2f(u.uView, W, H);
@@ -1369,7 +1343,7 @@ void main(){
 
   // what happens when
 
-  const READY = HOLD + .95;                      // kagune loaded and ready
+  const READY = HOLD + .95;
   let early = null, secondHit = 0, soundOn = false, audio = null;
 
   function setState(next) {
@@ -1387,7 +1361,7 @@ void main(){
     hint.textContent = matchMedia('(hover: none)').matches ? 'Tap to break through' : 'Click to break through';
   }
 
-  // skip but still look cool
+  // skip
   function jumpAhead() {
     const ranges = video?.seekable;
     if (state === 'video' && !jumpBy && video.currentTime < LAST_SHOT - .3 && ranges.length && ranges.end(ranges.length - 1) > LAST_SHOT) {
@@ -1399,7 +1373,7 @@ void main(){
 
   function smash(x, y) {
     const now = seconds();
-    if (state === 'load' || state === 'video') {   // you hit enter
+    if (state === 'load' || state === 'video') {
       toIdle(now);
       idleAt = now - HOLD - PULL;
       moveCamera(now);
@@ -1442,7 +1416,7 @@ void main(){
     if (last && state === 'idle' && now - idleAt > 1.5) watchSpeed(now - last);
     last = now;
 
-    if (jumpBy && now > jumpBy && state === 'video') {            // server cant rewind so we dont
+    if (jumpBy && now > jumpBy && state === 'video') {
       if (video.seeking || video.currentTime < LAST_SHOT - .5) toIdle(now);
       jumpBy = 0;
     }
@@ -1453,7 +1427,7 @@ void main(){
         videoFrame ||= now;
         upload();
       }
-      if (now - videoMovedAt > (state === 'load' ? 6 : 4) && plateReady) toIdle(now);   // video fell asleep
+      if (now - videoMovedAt > (state === 'load' ? 6 : 4) && plateReady) toIdle(now);
       if (now - videoMovedAt > 14) { skip(); return; }
     }
     if (plateReady === true) {
@@ -1481,7 +1455,7 @@ void main(){
       if (secondHit && now > secondHit + .15) {
         breakAt = now;
         kagune.forEach(planExit);
-        paintKagune(now, dt, false);           // picture stays on the glass kagune already left
+        paintKagune(now, dt, false);
         renderCells(now);
         drawCells(targets.picture, true);
         gl.bindTexture(gl.TEXTURE_2D, textures.picture);
@@ -1515,7 +1489,7 @@ void main(){
     } else drawCells(null, true);
   }
 
-  // slow pc gets the budget version
+  // slow pc mode
   function watchSpeed(frame) {
     countedFrames++;
     if (frame > .030) slowFrames++;
@@ -1538,7 +1512,7 @@ void main(){
     thud.stop(t + .32);
   }
 
-  // two heartbeats then chaos
+  // boom sound
   function freezeSound() {
     if (!soundOn) return;
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -1560,7 +1534,7 @@ void main(){
     noise.connect(high).connect(gain).connect(audio.destination);
     noise.start(t);
     thump(t, power);
-    for (let i = 0; i < 10 * power; i++) {                          // glass going ding
+    for (let i = 0; i < 10 * power; i++) {
       const ping = audio.createOscillator(), ring = audio.createGain(), at = t + Math.random() ** 1.5 * power * .8;
       ping.frequency.value = 2400 + Math.random() * 5200;
       ring.gain.setValueAtTime(0, t);
@@ -1572,13 +1546,13 @@ void main(){
     }
   }
 
-  // ok your turn
+  // your turn
   function release() {
     if (released) return;
     released = true;
     const restore = !screen || screen.contains(document.activeElement);
     screen?.classList.add('is-breaking');
-    if (state === 'break') root.classList.add('intro-breaking');   // page waits while the glass explodes
+    if (state === 'break') root.classList.add('intro-breaking');
     root.classList.remove('intro-active');
     inertElements.forEach(([element, previous]) => { element.inert = previous; });
     if (restore) document.getElementById('main')?.focus({ preventScroll: true });
@@ -1626,7 +1600,7 @@ void main(){
 
   const safety = setTimeout(() => { if (state === 'load') skip(); }, 16000);
 
-  // you clicked before the page woke up respect
+  // early click
   document.addEventListener('click', event => {
     if (screen || !event.target.closest?.('.kg-enter')) return;
     screen = document.getElementById('opening-screen');

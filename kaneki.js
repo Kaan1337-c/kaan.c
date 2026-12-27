@@ -1,4 +1,4 @@
-// sad guy on the main page but hes letters
+// sad guy on a chair
 (() => {
   'use strict';
   const hero = document.getElementById('home');
@@ -12,7 +12,7 @@
   canvas.setAttribute('aria-hidden', 'true');
   hero.querySelector('#sakura-scene').after(canvas);
 
-  // one lamp zero happiness
+  // lamp
   const SCENE = HEAD + `
 uniform sampler2D uPlate,uKagune;
 uniform vec2 uSize,uLamp;
@@ -23,20 +23,19 @@ float cloud(vec2 p){return noise(p)*.55+noise(p*2.1+7.)*.3+noise(p*4.3+19.)*.15;
 void main(){
   vec2 at=gl_FragCoord.xy/uSize,p=vec2(at.x*(1.+uPad)-uPad,at.y),q=vec2(p.x,p.y*${(501 / 399).toFixed(4)});
   vec3 col=texture(uPlate,vec2(p.x,.5*clamp(p.y,.002,.996))).rgb,m=texture(uPlate,vec2(p.x,.5+.5*clamp(p.y,.002,.998))).rgb*step(0.,p.x);
-  // the lamp has a buzzing problem
+  // lamp
   vec2 d=q-uLamp;float buzz=1.-.30*step(.93,noise(vec2(uTime*9.,3.)))*step(.55,noise(vec2(uTime*.45,8.)));
   float pool=exp(-dot(d,d)/.115)*uPower*buzz;
   col*=mix(.50,.74,m.g)+pool*mix(1.25,.62,m.g);
-  // the top half of alpha is him the bottom half is floor
   vec4 k=texture(uKagune,at)*(1.-smoothstep(.3,.7,m.g*m.r));
   k.rgb*=.80+pool*.55;
-  // floor stays dark so he looks cool
+  // floor
   float shade=0.;for(int i=0;i<8;i++){float r=float(i)*.7854;shade=max(shade,texture(uKagune,at+vec2(cos(r),sin(r)*.8)*.026).a);}
   col*=1.-.85*shade*(1.-m.g);
   o=vec4(col*m.r*(1.-k.a)+k.rgb,max(m.r*(.5+.5*m.g),k.a*.5));
 }`;
 
-  // each cell gets one letter and one color
+  // letters
   const CELLS = HEAD + `
 uniform sampler2D uScene,uFeatures,uPrevious;
 uniform vec2 uGrid,uPointer;
@@ -68,7 +67,6 @@ void main(){
   }
   if(!wait&&kept-best<.05)glyph=before;
   vec3 col=sum.rgb;float grey=dot(col,vec3(1./3.));col=max(grey+(col-grey)*1.5,0.);col/=max(max(col.r,max(col.g,col.b)),.02);
-  // letters start from his eye and get lost on the way
   vec2 here=(vec2(cell)+.5)/uGrid;here.x=here.x*(1.+uPad)-uPad;
   float far=length((here-vec2(${HEAD_AT.join()}))*vec2(1.,1.05))+(hash(vec2(cell)*.731)-.5)*.16,front=uShown-far;
   float seek=smoothstep(.17,.0,front),touch=smoothstep(.085,.0,length((here-uPointer)*vec2(1.,1.05)))*.55;
@@ -100,7 +98,7 @@ void main(){
   vec3 sharp=pic/max(max(pic.r,max(pic.g,pic.b)),.02)*(.12+.95*light);
   float drawn=max(ink.r,max(ink.g,ink.b)),red=smoothstep(.25,.6,(ink.r-ink.g)/max(drawn,.02))*step(.5,ink.r);
   vec3 letter=mix(ink.rgb,sharp,.80*(1.-red*.7));
-  // bone for him red for the floor and thats it
+  // colors
   float tone=clamp(dot(letter,L)*1.35,0.,1.),him=smoothstep(.55,.8,s.a),keep=step(dots(p/uCell.x),s.a*2.5)*step(.5,back.a);
   vec3 ink3=mix(mix(INK,RED,smoothstep(.05,.24,tone)),mix(INK,BONE,clamp(pow(dot(pic,L)*1.45,1.9)*1.15+.05,0.,1.)),him);ink3=mix(ink3,RED,red*him);
   ink3=mix(ink3,min(s.rgb*1.35,1.),texture(uKagune,at).a*(1.-him));
@@ -137,7 +135,7 @@ void main(){
     cols = 0;
     resize();
   }
-  // no webgl no problem he just sits there
+  // no webgl no problem
   function still() {
     const c = canvas.getContext('2d'), w = plate.naturalWidth, h = plate.naturalHeight / 2;
     if (!c) return;
@@ -161,7 +159,7 @@ void main(){
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 8, GLYPHS, 0, gl.RGBA, gl.FLOAT, table);
   }
 
-  // the chair goes here
+  // chair spot
   function place() {
     box = window.kanekiBox?.();
     if (!box) return;
@@ -236,7 +234,6 @@ void main(){
 
   // kagune time
 
-  // they grow out of his back dont ask
   const NODES = 30, kagune = [
     { side: -1, root: [.48, .44], out: [-.10, .805], over: [.01, -.13], tip: [.25, .075] },
     { side: 1, root: [.53, .44], out: [1.08, .805], over: [.98, -.15], tip: [.765, .055] }
@@ -245,16 +242,16 @@ void main(){
   const lerp = (a, b, t) => a + (b - a) * t, smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
   const sway = (t, seed) => (Math.sin(t + seed * 1.7) + .62 * Math.sin(t * 1.618 + seed * 2.9)) / 1.62;
 
-  // wiggly like a wet noodle
+  // wiggle wiggle
   function moveKagune(dt, awake, now = false) {
     if (!box) return;
     const w = box.w, h = box.h;
     kagune.forEach((k, index) => {
       const home = [k.tip[0] + sway(clock * .55, index * 5 + 2) * .022, k.tip[1] + sway(clock * .47, index * 5 + 4) * .016];
-      // it likes your mouse a bit too much
+      // likes your mouse
       let dx = 0, dy = 0;
       if (awake) { dx = pointer.x - home[0]; dy = (pointer.y - home[1]) * SHAPE; const d = Math.hypot(dx, dy), reach = .17 * d / (d + .22); dx *= reach / (d || 1); dy *= reach / (d || 1); }
-      if (dx * k.side > 0) dx *= k.side < 0 ? clamp(pad / .2, .1) : .12;   // stop before the wall pls
+      if (dx * k.side > 0) dx *= k.side < 0 ? clamp(pad / .2, .1) : .12;
       const goal = [clamp(home[0] + dx, -pad + .05, .97) * w, clamp(home[1] + dy / SHAPE, .062, .4) * h];
       k.at ||= { x: goal[0], y: goal[1], vx: 0, vy: 0 };
       if (now) Object.assign(k.at, { x: goal[0], y: goal[1], vx: 0, vy: 0 });
@@ -316,7 +313,6 @@ void main(){
     last = now;
     clock += dt;
     if (shown < 2) shown += dt * (.16 + shown * 1.15);
-    // nobody home so the lamp dances alone
     const awake = now - pointer.at < 6000, ease = 1 - Math.exp(-dt * 5);
     const x = awake ? clamp(pointer.x, -.1, 1.1) : .5 + Math.sin(clock * .7) * .20, y = (awake ? clamp(pointer.y, -.05, 1.05) : .44 + Math.cos(clock * 1.4) * .03) * SHAPE;
     lamp.x += (x - lamp.x) * ease;

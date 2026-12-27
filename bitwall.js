@@ -1,4 +1,4 @@
-// a wall that gets bullied all day
+// wall gets bullied
 (() => {
   'use strict';
   const canvas = document.querySelector('canvas[data-wall]'), kit = window.kaguneAscii;
@@ -11,7 +11,6 @@
 
   // the wall
 
-  // each brick brings its own cement
   const WALL_V = HEAD ? HEAD + `
 layout(location=0)in vec3 aSide;layout(location=1)in vec3 aIn;layout(location=2)in vec3 aNormal;
 layout(location=3)in vec3 aAt;layout(location=4)in vec3 aHalf;layout(location=5)in float aSeed;
@@ -28,7 +27,6 @@ float push(vec2 p){
 }
 void main(){
   vec3 p=aSide*(aHalf-aIn*${BRICK.bevel}),n=aNormal;
-  // bricks lean on their weaker friends
   float e=.12,z=push(aAt.xy);vec2 lean=vec2(push(aAt.xy+vec2(e,0.))-push(aAt.xy-vec2(e,0.)),push(aAt.xy+vec2(0.,e))-push(aAt.xy-vec2(0.,e)))/(2.*e)*.8;
   p.z+=dot(p.xy,lean);n=normalize(n-vec3(lean,0.)*n.z);
   p+=aAt;p.z+=z;vWall=p;vSeed=aSeed;
@@ -54,21 +52,21 @@ void main(){
   vec3 n=normalize(vNormal);float lit=max(0.,dot(n,normalize(vec3(.30,.72,.70))));
   vec2 p=vWall.xy*7.+vSeed*31.;
   float worn=.90+.16*noise(p*.8),own=.66+.40*fract(vSeed*7.31),fall=clamp(1.+.22*vWall.x/uSize.x+.42*vWall.y/uSize.y,.5,1.3);
-  worn*=1.-.45*smoothstep(.78,.86,noise(p*.9+9.));                                    // tiny holes
+  worn*=1.-.45*smoothstep(.78,.86,noise(p*.9+9.));                                    // holes
   vec3 c=BONE*own*worn*fall*(.03+1.22*pow(lit,1.35));
   c=mix(c,RED*(.45+1.1*lit)*worn,clamp(heat*1.15,0.,.92));
   c+=RED*glow*(.35+.65*lit)*.9;
   o=vec4(c,1.);
 }` : '';
 
-  function cutBox() {                                // math for the brick sides
+  function cutBox() {
     const v = [], corner = (s, n, inset) => v.push(...s, ...inset, ...n);
     const quad = (a, b, c, d, n) => { for (const [s, i] of [a, b, c, c, b, d]) corner(s, n, i); };
     for (let a = 0; a < 3; a++) for (const s of [-1, 1]) {
       const b = (a + 1) % 3, c = (a + 2) % 3, at = (x, y) => { const p = [0, 0, 0], i = [1, 1, 1]; p[a] = s; i[a] = 0; p[b] = x; p[c] = y; return [p, i]; }, n = [0, 0, 0];
       n[a] = s;
       quad(at(-1, -1), at(1, -1), at(-1, 1), at(1, 1), n);
-      for (const r of [-1, 1]) {                     // sliced corners
+      for (const r of [-1, 1]) {
         const m = [0, 0, 0], e = (z, on) => { const p = [0, 0, 0], i = [1, 1, 1]; p[a] = s; p[b] = r; p[c] = z; i[on] = 0; return [p, i]; };
         m[a] = s * Math.SQRT1_2; m[b] = r * Math.SQRT1_2;
         quad(e(-1, a), e(1, a), e(-1, b), e(1, b), m);
@@ -77,7 +75,7 @@ void main(){
     for (let k = 0; k < 8; k++) { const s = [k & 1 ? 1 : -1, k & 2 ? 1 : -1, k & 4 ? 1 : -1], n = s.map(x => x / Math.sqrt(3)); for (const i of [0, 1, 2]) corner(s, n, [1, 1, 1].map((_, j) => j === i ? 0 : 1)); }
     return new Float32Array(v);
   }
-  // brick laying simulator 2026
+  // brick laying
   function lay(across, courses) {
     const list = [], { w, h, d, gap, slit } = BRICK, seed = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return .01 + .98 * (s - Math.floor(s)); };
     for (let y = 0; y < courses; y++) {
@@ -149,10 +147,9 @@ void main(){
     gl.bindFramebuffer(gl.FRAMEBUFFER, smoothed);
     [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([kind, at], i) => { gl.bindRenderbuffer(gl.RENDERBUFFER, stores[i]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, kind, sx, sy); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, stores[i]); });
     buffers = { frames: [smoothed, kit.target(gl, textures.scene), kit.target(gl, textures.ink)], stores };
-    // wall moves over so the kagune has space
     const small = wide < 560, next = small ? lay(3, 7) : lay(4, 8);
     if (wall?.across !== next.across) { wall = next; wallCount = wall.data.length / 7; gl.bindBuffer(gl.ARRAY_BUFFER, wallData); gl.bufferData(gl.ARRAY_BUFFER, wall.data, gl.STATIC_DRAW); }
-    scale = 1; middle = [0, 0];                      // measure first cry later
+    scale = 1; middle = [0, 0];
     const ends = [];
     for (const t of [4.76, 14.28]) { look(t); for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) ends.push(project(x * wall.wide / 2, y * wall.high / 2, z * BRICK.d)); }
     const [left, top] = [0, 1].map(i => Math.min(...ends.map(p => p[i]))), [right, bottom] = [0, 1].map(i => Math.max(...ends.map(p => p[i])));
@@ -164,7 +161,6 @@ void main(){
     render();
   }
 
-  // wall land to screen land
   function look(t) { const a = .64 + .07 * Math.sin(t * .33), b = .17 + .025 * Math.sin(t * .27 + 1); turn = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)]; }
   function project(x, y, z) {
     const [c, s, d, e] = turn, a = x * c + z * s, b = z * c - x * s, w = 1 - (y * e + b * d) / FAR;
@@ -234,14 +230,14 @@ void main(){
   const idle = t => [W * (.715 + .020 * Math.sin(t * .9)), H * (.34 + .040 * Math.sin(t * 1.25 + 1))];
   const face = BRICK.d;
 
-  function choose() {                                // hits the brick you are looking at
+  function choose() {                                // pick a brick
     const spot = over(), at = b => project(b.x, b.y, face);
     if (spot) { const best = wall.list.map(b => [Math.hypot(at(b)[0] - spot[0], (at(b)[1] - spot[1]) * 1.6), b]).sort((a, b) => a[0] - b[0])[0]; if (best[0] < scale * .8) return best[1]; }
     const fit = wall.list.filter(b => Math.abs(b.y) < wall.high * .36 && b.x > -wall.wide * .22 && b.x < wall.wide * .44 && Math.hypot(b.x - kagune.aim.x, b.y - kagune.aim.y) > .9);
     return fit[Math.floor(Math.random() * fit.length)] || wall.list[0];
   }
 
-  // wait aim stab regret repeat
+  // wait stab repeat
   function step(dt) {
     const k = kagune, phase = (name, long) => Object.assign(k, { phase: name, since: 0, long, from: k.tip.slice() });
     k.since += dt;
@@ -266,7 +262,6 @@ void main(){
       k.tip = [lerp(k.from[0], rest[0], e) + away[0] * far, lerp(k.from[1], rest[1], e) + away[1] * far - far * .5];
       if (u >= 1) phase('wait', rnd(1.0, 2.1));
     }
-    // tip grows back free healthcare
     k.blunt = k.phase === 'lean' ? .15 : Math.max(0, k.blunt - dt * (k.phase === 'thrown' ? .02 : .13));
     const close = clamp(1 - Math.hypot(k.tip[0] - hit[0], k.tip[1] - hit[1]) / l);
     k.near = [lerp(wall.wide * .62, k.aim.x, close), lerp(wall.high * .12, k.aim.y, close), lerp(1.5, face + .12, close)];
@@ -292,7 +287,7 @@ void main(){
       p.x = x + (dx + ax * h) * e; p.y = y + (dy + ay * h) * e; p.vx = (p.vx - f * ax * h) * e; p.vy = (p.vy - f * ay * h) * e;
     });
   }
-  function pieces() {                                // dark outline so it looks expensive
+  function pieces() {
     const k = kagune, shape = { side: 1, clock: clock * 2.2, taper: 2.3, blunt: k.blunt };
     count = 0;
     mask = true; kit.body(put, k.nodes, { ...shape, base: base * 1.28 });
@@ -300,7 +295,7 @@ void main(){
     for (const c of chips) { const shine = 1 - c.age / c.life; for (let i = 0; i < 3; i++) { const a = c.a + i * 2.1 + (i === 2 ? .5 : 0), r = c.size * (i === 1 ? .5 : 1); put(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, .35 + .65 * shine, 0, c.red ? 4 : 5); } }
   }
 
-  // when stuff happens
+  // start button
 
   function settle() { look(clock); if (!kagune.nodes) { kagune.tip = null; Object.assign(kagune, { phase: 'wait', since: 0, long: 1.1, from: null, blunt: 0 }); step(0); } }
   function frame(now) {
@@ -313,7 +308,7 @@ void main(){
     step(dt);
     render();
   }
-  // no webgl so here is a text wall
+  // text wall
   function plain() {
     dead = true;
     const copy = canvas.cloneNode(false), c = copy.getContext('2d'), w = Math.min(box.clientWidth, 560), r = devicePixelRatio || 1, lines = 17, cell = w / 41;

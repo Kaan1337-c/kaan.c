@@ -1,4 +1,4 @@
-// little terminal that says hi to you
+// says hi
 (() => {
   const panel = document.getElementById('visitor-terminal');
   const output = document.getElementById('visitor-output');

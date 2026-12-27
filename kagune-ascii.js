@@ -1,4 +1,4 @@
-// shared snacks for everyone who draws kagune
+// kagune starter pack
 window.kaguneAscii = (() => {
   'use strict';
   const SUB_X = 5, SUB_Y = 6, GLYPHS = 95;
@@ -7,7 +7,7 @@ window.kaguneAscii = (() => {
   const HEAD = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\nfloat hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n';
   const QUAD = HEAD + 'layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 
-  // red spicy tentacle skin
+  // red skin
   const BODY_V = HEAD + `
 layout(location=0)in vec2 a;layout(location=1)in vec3 b;
 uniform vec2 uSpan;
@@ -19,27 +19,27 @@ out vec4 o;
 const vec3 RED=vec3(.784,.063,.180),BONE=vec3(.914,.886,.839);
 void main(){
   float s=v.x,w=v.y,cover=clamp((1.-abs(w))/max(fwidth(w),1e-4)+.5,0.,1.);
-  if(v.z>4.5){o=vec4(BONE*s,1.);return;}                                  // glass splinters
-  if(v.z>3.5){o=vec4(mix(RED,vec3(1.,.36,.40),s)*s,1.)*cover;return;}     // cracks and the edge of the hole
+  if(v.z>4.5){o=vec4(BONE*s,1.);return;}                                  // splinters
+  if(v.z>3.5){o=vec4(mix(RED,vec3(1.,.36,.40),s)*s,1.)*cover;return;}     // cracks
   if(v.z>2.5){o=vec4(0.,0.,0.,1.);return;}                                // the hole
-  float deep=mix(1.,.55,v.z>.7?v.z-1.:v.z*2.);                     // dark spot behind the chair
+  float deep=mix(1.,.55,v.z>.7?v.z-1.:v.z*2.);
   if(v.z>.7){o=vec4(mix(RED*.70,BONE*.50,s)*deep,1.)*cover;return;} // thorns
   float up=sqrt(max(0.,1.-w*w)),f=fract(s+.34*w*w),id=floor(s+.34*w*w),tip=1.-smoothstep(1.5,3.,s);
-  float lit=clamp(.62*up-.42*w,0.,1.);                            // light from above
+  float lit=clamp(.62*up-.42*w,0.,1.);                            // light
   vec3 c=RED*(.50+.85*lit);
   c=mix(c,vec3(1.,.24,.30)*(.70+.50*up),step(mod(id,3.),.5)*(1.-tip));
   c=mix(c,BONE,smoothstep(.30,.05,abs(w+.42))*smoothstep(.22,.40,f)*smoothstep(.92,.74,f)*.85*(1.-step(mod(id,3.),.5))*(1.-tip));
-  c*=mix(smoothstep(0.,.18,f)*.62+.38,1.,tip);                     // dark line between two plates
+  c*=mix(smoothstep(0.,.18,f)*.62+.38,1.,tip);
   c=mix(c,BONE*.9,tip*.55)*deep;
   o=vec4(c,1.)*cover;
 }`;
 
-  // picture goes in letters come out
+  // picture to letters
   const CELLS = HEAD + `
 uniform sampler2D uScene,uFeatures;
 uniform vec2 uGrid;
 uniform float uFull;
-uniform vec4 uTouch;                                                     // letters run away from your mouse
+uniform vec4 uTouch;
 layout(location=0)out vec4 oInk;
 const vec3 L=vec3(.299,.587,.114);
 void main(){
@@ -151,7 +151,7 @@ void main(){
 
   const thickness = (s, taper) => Math.pow(Math.max(0, 1 - Math.pow(s, taper)), .85) * (.86 + .14 * smooth(s * 4));
 
-  // one kagune made of triangles like a pizza
+  // one kagune
   function body(put, n, { base, side, clock, hide = 0, show = 0, blunt = 0, taper = 1.7 }) {
     const NODES = n.length, line = [], fine = (NODES - 1) * 3;
     for (let i = 0; i <= fine; i++) {
@@ -159,7 +159,6 @@ void main(){
       const at = o => .5 * (2 * b[o] + (c[o] - a[o]) * t + (2 * a[o] - 5 * b[o] + 4 * c[o] - d[o]) * t * t + (3 * b[o] - a[o] - 3 * c[o] + d[o]) * t * t * t);
       line.push({ x: at('x'), y: at('y'), w: Math.max(.4, base * thickness(i / fine * (1 - blunt), taper)) });
     }
-    // count from the tip so it slides out smooth
     let s = 0;
     for (let i = fine; i >= 0; i--) {
       const p = line[i], a = line[Math.max(0, i - 1)], b = line[Math.min(fine, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
@@ -172,7 +171,7 @@ void main(){
     for (const p of line) {
       if (p.s > next || next < 2) continue;
       if (next-- % 2) continue;
-      for (const flank of [-1, 1]) {        // thorns because why not
+      for (const flank of [-1, 1]) {        // thorns
         const nx = -p.ty * flank, ny = p.tx * flank, swing = .10 * Math.sin(clock * 1.3 + next * .7 + flank), spot = (out, back) => [p.x + (nx * out - p.tx * back) * p.w, p.y + (ny * out - p.ty * back) * p.w];
         let last = null;
         for (let j = 0; j <= 5; j++) {
@@ -182,7 +181,6 @@ void main(){
         }
       }
     }
-    // the shiny side
     const edge = (p, v) => put(p.x + p.ty * p.w * v * side, p.y - p.tx * p.w * v * side, p.s, v, p.deep * .5);
     for (let i = 0; i < fine; i++) { const a = line[i], b = line[i + 1]; edge(a, -1); edge(a, 1); edge(b, -1); edge(b, -1); edge(a, 1); edge(b, 1); }
   }

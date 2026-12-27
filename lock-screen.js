@@ -1,11 +1,11 @@
-// the lock screen but letters fly around like mosquitos
+// clock lock screen
 (() => {
   'use strict';
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u, ease = u => u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
   const any = () => String.fromCharCode(33 + Math.floor(Math.random() * 93)), pick = list => list[Math.floor(Math.random() * list.length)];
-  let A, code;                                                                  // stuff borrowed from ascii js
+  let A, code;
 
-  // where is this letter and what is it wearing
+  // one letter
   const styles = new WeakMap(), sprites = new Map();
   const ruler = document.createElement('canvas').getContext('2d');
   function painted(el) {
@@ -49,7 +49,7 @@
     return found;
   }
 
-  // air traffic control for letters
+  // flying letters
   class Air {
     constructor(view) {
       Object.assign(this, { view, tones: null, canvas: Object.assign(document.createElement('canvas'), { className: 'ls-air' }), flights: [], frame: 0 });
@@ -57,7 +57,6 @@
       this.loop = this.loop.bind(this);
     }
     get base() { return this.view.getBoundingClientRect(); }
-    // real text hides until every letter lands
     fly(from, to, { el, start = 0, long = 900, spread = 380, bend = 1, when, gone, done } = {}) {
       if (!from.length || !to.length) { done?.(); return; }
       const born = performance.now() + start, order = list => list.map(p => [p.x + p.y * .35 + Math.random() * 30, p]).sort((a, b) => a[0] - b[0]).map(p => p[1]), a = order(from), b = order(to), used = new Set(), parts = [];
@@ -67,13 +66,12 @@
         used.add(at);
         parts.push(this.part(p, q, born + (when ? when(q, p) : (q.x - left) / wide * spread + Math.random() * 130), long * (.85 + Math.random() * .3), bend));
       });
-      // extra letters fall off the planet
       a.forEach((p, i) => { if (!used.has(i) && Math.random() < .6) parts.push({ ...this.part(p, { ...p, x: p.x + (Math.random() - .5) * 70, y: p.y + 60 + Math.random() * 150 }, born + Math.random() * 260, 620, 0), ash: true }); });
       el?.classList.add('ls-ghost');
       this.add({ parts, end: Math.max(...parts.filter(p => !p.ash).map(p => p.at + p.long)), gone, done: () => { el?.classList.remove('ls-ghost'); done?.(); } });
     }
     part(p, q, at, long, bend) { const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, off = bend * (d * .20 + 16) * (Math.random() * 1.5 - .5); return { p, q, at, long, nx: -dy / d * off, ny: dx / d * off, seed: Math.random() * 1000 }; }
-    // fire touches letter and letter leaves
+    // fire
     blast(from, heart, speed, start = 0) {
       const born = performance.now() + start;
       this.add({ parts: from.map(p => { const dx = p.x - heart.x, dy = p.y - heart.y, d = Math.hypot(dx, dy) || 1, far = 70 + Math.random() * 190; return { ...this.part(p, { ...p, x: p.x + dx / d * far + (Math.random() - .5) * 60, y: p.y + dy / d * far + 30 * Math.random() }, born + speed(d), 420 + Math.random() * 380, .4), ash: true }; }), end: born + 2600 });
@@ -107,7 +105,7 @@
     }
   }
 
-  // widgets in four outfits
+  // widgets
   const ICONS = {
     dashboard: '###.### ###.### ###.### ....... ###.### ###.### ###.###', performance: '......# ......# ...#..# ...#..# #..#..# #..#..# #..#..#', applications: '####### ####### #.....# #.....# #.....# #.....# #######', recent: '.#####. #..#..# #..#..# #..##.# #.....# #.....# .#####.',
     applocks: '..###.. .#...#. .#...#. ####### ###.### ###.### #######', appearance: '####### #.....# #.#...# #...#.# #..#### #.##### #######', security: '####### #.....# #..#..# #.###.# .#.#.#. ..#.#.. ...#...', key: '....... .##.... #..#### #..#.## .##..#. ....... .......',
@@ -120,7 +118,6 @@
   const icon = name => `<svg class="px" viewBox="0 0 7 7" aria-hidden="true"><path d="${ICONS[name].split(' ').map((row, y) => [...row].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
   const span = seconds => seconds < 60 ? Math.floor(seconds) + ' s' : seconds < 3600 ? Math.floor(seconds / 60) + ' min' : Math.floor(seconds / 3600) + ' h';
 
-  // no air no flying it just teleports
   class Board {
     constructor(box, air, { source, kinds = ['cpu', 'memory', 'battery', 'locked'] } = {}) {
       const room = box.querySelector('.lw-room'), el = document.createElement('div');
@@ -158,14 +155,13 @@
     letters() { return this.shown ? letters(this.el, this.air.base) : []; }
     show(on) { this.shown = on; this.el.classList.toggle('is-shown', on); this.el.inert = !on; }
     set(look, at) { this.look = look; this.at = { ...at }; this.el.dataset.look = look; this.place(); }
-    // tiny preview has tiny pixels
     get scale() { return this.box.getBoundingClientRect().width / this.box.clientWidth || 1; }
     place() {
       const free = { x: Math.max(0, this.box.clientWidth - this.el.offsetWidth), y: Math.max(0, this.box.clientHeight - this.el.offsetHeight) };
       Object.assign(this, { free, left: Math.round(free.x * this.at.x), top: Math.round(free.y * this.at.y) });
       this.el.style.transform = `translate(${this.left}px,${this.top}px)`;
     }
-    // padlock runs to the emptiest corner
+    // padlock spot
     makeRoom(glide) {
       const W = this.box.clientWidth, H = this.box.clientHeight, size = (w, h) => Math.min(w / 66, h / 33 / 1.875), full = size(W, H), gap = 14, w = this.el.offsetWidth, h = this.el.offsetHeight;
       let best = [0, 0, 0, 0];
@@ -179,7 +175,6 @@
       const before = lock.getBoundingClientRect(), s = this.scale;
       this.moving?.cancel();
       this.room.style.inset = best.map(v => v + 'px').join(' ');
-      // padlock can stick out its skinny
       this.room.style.setProperty('--over', best[1] || best[3] ? '-16%' : '0px');
       lock.ascii?.fit();
       const after = lock.getBoundingClientRect();
@@ -187,13 +182,12 @@
       const k = before.width / after.width, dx = (before.left + before.width / 2 - after.left - after.width / 2) / s, dy = (before.top + before.height / 2 - after.top - after.height / 2) / s;
       this.moving = lock.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.6,0,.15,1)' });
     }
-    // everybody change seats
+    // switch seats
     turn(look, at, glide = true) {
       const from = glide && this.air && !A.still() ? this.letters() : [];
       this.air?.finish(); this.set(look, at); this.makeRoom(glide);
       if (from.length) this.air.fly(from, this.letters(), { el: this.el, long: 760, spread: 260 });
     }
-    // born from the padlock
     appear() { this.show(true); this.place(); this.makeRoom(true); if (!A.still()) this.air.fly(cells(this.padlock.ascii.grid, this.air.base, .25), this.letters(), { el: this.el, long: 900, spread: 420, start: 60 }); }
     drag() {
       const { el } = this;
@@ -206,13 +200,13 @@
     }
   }
 
-  // home page widgets take turns
+  // home page widgets
   function home(box) {
     const v = { cpu: .25, memory: .42, battery: .68 }, source = (kind, since) => { if (kind === 'locked') { const text = span((Date.now() - since) / 1000), [big, unit] = text.split(' '); return { text, big, unit }; } const n = String(Math.round(v[kind] * 100)); return { text: n + '%', big: n, unit: '%', level: v[kind] }; };
     const small = innerWidth < 900 || innerWidth < innerHeight, board = new Board(box, new Air(box), { source, kinds: small ? ['cpu', 'memory', 'locked'] : undefined }), turns = [['tiles', { x: .5, y: .94 }], ['big', { x: .5, y: .07 }], ['panel', { x: 0, y: .6 }], ['line', { x: .5, y: .92 }]];
     let seen = false, turn = 0, wait = 0;
     board.show(false); board.set(...turns[0]);
-    board.moved = () => { wait = -12; };                                          // someone is holding it dont touch
+    board.moved = () => { wait = -12; };
     new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .45 }).observe(box);
     setInterval(() => {
       if (!seen || document.hidden || /intro-(active|breaking)/.test(document.documentElement.className)) return;
@@ -224,14 +218,13 @@
     }, 1000);
   }
 
-  // dashboard hides here while its on fire
+  // dashboard behind the lock
   class Desk {
     constructor(el) { Object.assign(this, { el, canvas: el.querySelector('.ls-sketch'), inside: el.querySelector('.ls-desk-in'), app: el.querySelector('.ls-app') }); this.grid = new A.Grid(this.canvas, { rate: 1e-6 }); }
     ready(heart, base) {
       const { grid, inside } = this, b = inside.getBoundingClientRect(), cell = clamp(b.width / 165, 5.5, 11), w = Math.ceil(b.width / cell), h = Math.ceil(b.height / cell / 1.875), n = w * h, glyph = this.glyph = new Uint8Array(n), tone = this.tone = new Uint8Array(n);
       grid.size(w, h, b.width / w, b.height / h); this.canvas.style.width = this.canvas.style.height = '100%';
       const put = (x, y, g, t) => { const i = Math.floor(x / b.width * w), j = Math.floor(y / b.height * h); if (i >= 0 && j >= 0 && i < w && j < h) { glyph[j * w + i] = g; tone[j * w + i] = t; } };
-      // skip what nobody can see
       const away = this.app.classList.contains('is-away'), sheet = this.app.querySelector('.ca-pages'), page = sheet.getBoundingClientRect(), unseen = el => { if (el.closest('.ca-tiles,.ca-tell,.ca-drop') || (away && el.closest('.ca-main,.ca-side'))) return true; if (!sheet.contains(el)) return false; const r = el.getBoundingClientRect(); return r.bottom < page.top + 2 || r.top > page.bottom - 2; };
       const dash = code('-'), pipe = code('|'), hash = code('#'), cw = b.width / w, ch = b.height / h;
       for (const f of this.app.querySelectorAll('.ca-side, .ca-frame, .ca-island, .ca-solid, .ca-stage')) {
@@ -245,7 +238,6 @@
       this.heart = { x: heart.x - (b.left - base.left), y: heart.y - (b.top - base.top) };
       this.far = Float32Array.from({ length: n }, (_, i) => Math.hypot((i % w + .5) * cw - this.heart.x, (Math.floor(i / w) + .5) * ch - this.heart.y) + Math.random() * 46);
     }
-    // dashboard then letters then fire in that order
     wave(reach, belt = 210) {
       const { grid, far, glyph, tone } = this;
       for (let i = 0; i < far.length; i++) {
@@ -265,17 +257,16 @@
     }
   }
 
-  // clock page
+  // clock main page
   function scene(section) {
     const { state, fact, paint } = window.CLock, $ = s => section.querySelector(s), view = $('.ls-view'), head = $('h1'), form = $('form[data-face]'), input = form.querySelector('input'), press = $('.ls-unlock'), island = $('.ls-island'), note = $('.ls-note'), wall = $('.ls-scene>.ls-wall') || $('.ls-wall'), face = form.querySelector('.ls-face');
     const faces = { title: $('[data-face=title]'), locked: form }, feet = { locked: $('[data-foot=locked]'), open: $('[data-foot=open]') }, looks = [...feet.locked.querySelectorAll('[data-pick]')], air = new Air(view);
-    if (innerWidth < 900 || innerWidth < innerHeight) state.widgets.lock = ['cpu', 'memory', 'locked'];       // phones get three tiles sorry
+    if (innerWidth < 900 || innerWidth < innerHeight) state.widgets.lock = ['cpu', 'memory', 'locked'];
     const board = new Board($('.picture'), air, { source: fact, kinds: state.widgets.lock }), lock = board.padlock.ascii.grid;
     const app = window.CLock.create($('.ls-app'), { air, lock: by => shut(by), changed: () => wear(), size: () => ({ w: view.clientWidth, h: view.clientHeight }) }), desk = new Desk($('.ls-desk'));
-    // one scroll spot for each mood
+    // scroll steps
     const AT = [0, .19, .36, .53, .8], EDGE = [.1, .28, .45, .62], STEPS = [{ state: 'title' }, { state: 'locked', look: 'tiles', at: { x: .5, y: 1 } }, { state: 'locked', look: 'big', at: { x: .5, y: 0 } }, { state: 'locked', look: 'panel', at: { x: 0, y: .62 } }, { state: 'open' }];
     let index = -1, now = { state: 'title' }, own = null, job = null, shownAt = '', noteTimer = 0, by = 'You', wrongs = 0, lockedAt = 0;
-    // you moved it so it stays there
     const styled = next => next.state === 'locked' && state.lock.custom ? { ...next, look: state.lock.look, at: state.lock.at } : next;
     if (!head.big) A.heading(head);
 
@@ -285,12 +276,12 @@
     const tween = (j, ms, each) => new Promise(r => { const from = performance.now(), go = t => { if (!j.alive) return; const u = clamp((t - from) / ms); each(u); if (u < 1) requestAnimationFrame(go); else r(); }; requestAnimationFrame(go); });
     const heart = () => { const p = $('.picture').getBoundingClientRect(), b = state.pictures.lock.image ? p : board.padlock.getBoundingClientRect(), base = air.base; return { x: b.left - base.left + b.width / 2, y: b.top - base.top + b.height * .66 }; };
     const span4 = h => { const base = air.base; return Math.max(...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => Math.hypot(h.x - x * base.width, h.y - y * base.height))); };
-    // padlock burns from the keyhole
+    // burning padlock
     const burn = reach => g => { for (let y = 0, i = 0; y < g.rows; y++) for (let x = 0; x < g.cols; x++, i++) { const d = Math.hypot((x + .5 - g.cols / 2) * g.cell, (y + .5 - g.rows * .66) * g.tall) + ((x * 73856093 ^ y * 19349663) >> 5 & 15) * 2.4; if (d < reach - 34) g.glyph[i] = 0; else if (d < reach && (g.glyph[i] || Math.random() < .2)) { g.glyph[i] = any().charCodeAt(0) - 32; g.tone[i] = d > reach - 10 ? 4 : 9; } } };
     const hole = (h, r) => { if (!wall.hidden) wall.style.maskImage = r > 0 ? `radial-gradient(circle at ${h.x}px ${h.y}px,transparent ${r}px,#000 ${r + 26}px)` : ''; };
     const redraw = () => { lock.picture.step(lock, 0); lock.over?.(lock); lock.paint(false); };
 
-    // dashboard tells the lock screen what to wear
+    // settings
     function wear() {
       const p = state.pictures.lock, size = Math.round(face.parentElement.clientWidth ? Math.min(96, view.clientHeight * .13) : 0);
       board.dress(state.widgets.lock, state.lock);
@@ -300,7 +291,7 @@
       if (now.state === 'locked') { now = styled(now); board.set(now.look, now.at); board.makeRoom(false); }
     }
 
-    // everybody freeze
+    // freeze
     function rest(next, glide = false) {
       now = next; view.dataset.state = next.state;
       const locked = next.state === 'locked', open = next.state === 'open';
@@ -316,7 +307,7 @@
     }
     function cut() { const old = job; job = null; if (old) old.alive = false; section.classList.remove('is-burning'); island.classList.remove('is-away'); air.finish(); if (old) { rest(old.next); say(''); if (old.after) old.after(); } }
     const begin = () => { lockedAt = board.since = Date.now(); wrongs = 0; board.write(); };
-    // write it in the diary
+    // diary
     const finish = () => { const s = lockedAt && { at: lockedAt, long: Date.now() - lockedAt, by, wrong: wrongs }; lockedAt = 0; by = 'You'; app.opened(s || null); };
 
     function change(wanted, glide = true) {
@@ -351,7 +342,6 @@
       if (now.state === 'locked') say('Unlocked after ' + span(seconds)); else say('');
       await tween(j, long, u => { const r = total * u * u; lock.over = burn(r); hole(h, r); desk.wave(r); if (u > .5 && island.classList.contains('is-telling')) { say(''); island.classList.add('is-away'); } });
       job = null; section.classList.remove('is-burning'); rest(next); say(''); island.classList.remove('is-away'); finish();
-      // jump to the end so a tiny scroll wont lock you out
       if (next.byHand) { own = null; to(STEPS.length - 1); index = STEPS.length - 1; }
       if (next.byHand && !state.away) section.querySelector('.ca-head .ca-solid').focus({ preventScroll: true });
     }
@@ -378,7 +368,7 @@
       change(STEPS[i], glide);
     }
 
-    // scroll stuff
+    // scroll
     section.classList.add('is-live');
     let want = 0, timer = 0;
     const read = () => { const room = section.offsetHeight - view.offsetHeight, part = room <= 0 ? 0 : -section.getBoundingClientRect().top / room; return EDGE.filter(e => part >= e).length; };
@@ -388,7 +378,7 @@
     if (!want && !A.still()) { const base = air.base; for (const el of [head, faces.title]) { const list = letters(el, base); air.fly(cells(lock, base, .3), list, { el, long: 1000, spread: 420, start: el === head ? 80 : 260 }); } }
     new ResizeObserver(() => { if (!job) wear(); }).observe(view);
 
-    // clicky stuff
+    // clicks
     $('.ls-start').addEventListener('click', e => { e.preventDefault(); to(1); step(1, true); });
     $('.ls-look').addEventListener('click', () => { to(4); step(4, true); });
     looks.forEach(b => b.addEventListener('click', () => { if (now.state !== 'locked' || b.dataset.pick === now.look) return; Object.assign(state.lock, { custom: true, look: b.dataset.pick, at: b.dataset.pick === 'big' ? { x: .5, y: 0 } : b.dataset.pick === 'panel' ? { x: 0, y: .62 } : { x: .5, y: 1 } }); change({ state: 'locked' }); }));
@@ -411,7 +401,7 @@
         for (let y = 0; y < g.rows; y++) { const a = y * g.cols, shift = Math.random() < .55 * strength ? Math.round((Math.random() * 2 - 1) * 9 * strength) : 0, row = g.glyph.slice(a, a + g.cols), tone = g.tone.slice(a, a + g.cols); for (let x = 0; x < g.cols; x++) { const f = x - shift, inside = f >= 0 && f < g.cols; g.glyph[a + x] = inside ? row[f] : 0; g.tone[a + x] = inside ? (strength > .22 && tone[f] < 5 ? tone[f] + 5 : tone[f]) : 0; } }
       };
     }
-    // lock orders from the dashboard
+    // lock button
     function shut(reason) {
       if (job || now.state !== 'open') return;
       by = reason; own = null;

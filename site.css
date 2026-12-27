@@ -1,4 +1,4 @@
-/* whole site look black page white letters one red */
+/* black page red bits */
 @font-face{font-family:'Silkscreen';src:url('assets/fonts/silkscreen-bold.ttf') format('truetype');font-weight:700;font-display:swap}
 :root,[data-tones=ghoul]{--ink:#0c0809;--bone:#e9e2d6;--soft:#a39a90;--red:#d0142f;--lit:#ff4d5e;--line:#3a302e;--field:#120d0e;--dim:#b3a99d;--faint:#8d847b;--mark:#d0142f}
 [data-tones=midnight]{--ink:#050505;--bone:#fff;--soft:#a5a5a5;--red:#8f8f8f;--lit:#d4d4d4;--line:#363636;--field:#111;--dim:#b8b8b8;--faint:#8c8c8c;--mark:#777}
@@ -64,7 +64,7 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
 .split .picture canvas{position:absolute;inset:0;margin:auto}
 #skills{min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:var(--bar) 0 clamp(14px,3.1svh,56px)}
 #skills .split{align-items:end}
-#skills .picture canvas{inset:auto 0 0 auto;margin:0}       /* tree grows from the edge */
+#skills .picture canvas{inset:auto 0 0 auto;margin:0}       /* tree */
 .lists{display:grid;grid-template-columns:5fr 7fr;gap:clamp(14px,3.4svh,40px) clamp(28px,5vw,90px);padding:clamp(18px,4.1svh,76px) var(--gutter) 0}
 .lists h3{margin-bottom:clamp(6px,1.6svh,18px);font-size:17px;font-weight:400;color:var(--soft)}
 .lists ul{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-content:start}
@@ -73,11 +73,10 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
 .lists .two li{line-height:1.45}
 .lists span{display:block;font-weight:400;font-size:17px;color:var(--soft)}
 
-/* title floats above the first project */
 #projects>h2{position:absolute;left:0;margin:0 var(--gutter);top:calc(var(--bar) + clamp(8px,4.4svh,60px))}
 .project{min-height:100svh;padding-top:var(--bar)}
 .project .picture{margin-right:var(--gutter)}
-#bitwall .picture{margin:0}                                 /* kagune sneaks in from the side */
+#bitwall .picture{margin:0}
 .role{font-weight:700}
 .project p{max-width:32em}
 
@@ -88,7 +87,7 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
 .sea canvas{position:absolute;left:0;top:0}
 .foot{position:absolute;right:calc(var(--gutter) - 12px);bottom:clamp(6px,2.4svh,26px);padding:0 12px;background:var(--ink)}
 
-/* lock screen sits still while you scroll */
+/* lock screen */
 .ls.is-live{height:430svh}
 .ls-view{position:sticky;top:0;height:100svh;min-height:300px;overflow:clip;background:var(--ink);color:var(--bone);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:calc(var(--bar) + 2px)}
 .ls-air{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
@@ -147,7 +146,6 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
 .ls-view{isolation:isolate}
 .ls-view [hidden]{display:none}
 .ls-view>.ls-wall{z-index:-2}
-/* dark side so you can read */
 .ls-view::before{content:'';position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;pointer-events:none;background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 88%,transparent) 5em,transparent 9em),linear-gradient(90deg,color-mix(in srgb,var(--ink) 90%,transparent) 30%,transparent 62%)}
 .ls-view.has-wall[data-state=locked]::before{opacity:1}
 .ls-view[data-state=open]>.ls-wall,.ls-view[data-state=title]>.ls-wall{visibility:hidden}
@@ -178,7 +176,6 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
 .ls-looks [aria-pressed=true]::before{content:'[';left:-1.6ch}
 .ls-looks [aria-pressed=true]::after{content:']';right:-1.6ch}
 
-/* widgets next to the padlock */
 .split .lw-room{position:absolute;inset:0}
 .split .lw-room canvas{inset:0 var(--over,0px)}
 .split .lw canvas{position:static;margin:0}
@@ -247,7 +244,7 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
   .case-about{grid-template-columns:1fr}
   .features{grid-template-columns:1fr 1fr}
 }
-/* tall screens words up picture down */
+/* tall screens */
 @media(max-aspect-ratio:1/1){
   :root{--h2:min(12vw,9svh,110px)}
   .hero{flex-direction:column;align-items:stretch}
@@ -288,7 +285,7 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
   h3[data-big]{font-size:min(15.5vw,10svh,72px)}
   .email{font-size:7.2vw}
 }
-/* tiny screens get the lists alone */
+/* small phones */
 @media(max-width:700px) and (max-aspect-ratio:1/1),(max-height:500px){
   #skills{display:block;min-height:0;padding:0}
   #skills .split{min-height:100svh;padding-top:var(--bar);align-items:center}
@@ -299,7 +296,7 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
   .lists{grid-template-columns:1fr}
   .lists .two{grid-template-columns:1fr 1fr}
 }
-/* phone lying down sleeping */
+/* sideways phone */
 @media(max-height:500px){
   :root{--bar:50px}
   body,.lead,.lists :is(h3,li,span){font-size:15px;line-height:1.5}
@@ -322,7 +319,7 @@ img.country-flag{width:24px;height:16px;object-fit:cover}
   .split .picture{min-height:120px}
   .sea{min-height:70px}
 }
-/* kagune punching a link */
+/* kagune attack */
 .strike{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:default;touch-action:none}
 .strike-veil{background:var(--ink)}
 .strike>*{position:absolute;left:0;top:0}

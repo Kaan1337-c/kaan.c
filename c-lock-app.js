@@ -1,9 +1,9 @@
-// clock dashboard but all the numbers are fake
+// clock dashboard
 (() => {
   'use strict';
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), two = n => String(n).padStart(2, '0'), MIN = 60000;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  let P;                                                                        // borrowed from lock screen js
+  let P;
 
   const PAGES = {
     dashboard: ['Dashboard', 'Dashboard', 'Your lock, your day, and your PC at a glance.', ''],
@@ -31,7 +31,7 @@
     apps: [['Browser', 'browser.exe', 1200, 4.2, 420, 154, 2], ['Editor', 'editor.exe', 1400, 1.1, 216, 88, 8], ['Music', 'music.exe', 2316, .6, 148, 42, 31], ['Notes', 'notes.exe', 3052, .1, 64, 18, 55], ['Terminal', 'terminal.exe', 3480, .3, 92, 0, 0], ['Mail', 'mail.exe', 4124, .2, 176, 0, 0], ['Files', 'files.exe', 912, .4, 88, 0, 0], ['Calendar', 'calendar.exe', 4660, .1, 71, 0, 0]].map(([name, exe, pid, cpu, memory, today, ago]) => ({ name, exe, pid, cpu, memory, today, ago })),
   };
 
-  // fake numbers factory
+  // fake numbers
   const sim = {
     cpu: [], memory: [], read: [], write: [], aim: .25, burst: 0, battery: .68,
     step() {
@@ -50,7 +50,6 @@
   const day = t => { const d = new Date(t), now = new Date(); return (d.toDateString() === now.toDateString() ? 'Today ' : 'Yesterday ') + clock(t); };
   const rate = kb => kb >= 1000 ? [(kb / 1000).toFixed(1), 'MB/s'] : [String(Math.round(kb)), 'KB/s'];
   const worked = () => (302 * MIN + Date.now() - start), today = list => list.filter(l => new Date(l.at).toDateString() === new Date().toDateString());
-  // same fact everywhere no lies between friends
   function fact(kind, since) {
     P ||= window.lockParts;
     const n = sim.now, quiet = state.fps && 'cpu memory disk'.includes(kind);
@@ -64,7 +63,7 @@
     return { text: spell(Date.now() - state.since), big: '', unit: '' };
   }
 
-  // your picture but maybe letters
+  // picture to letters
   function paint(canvas, pic, w, h, scale = 1) {
     P ||= window.lockParts;
     const r = Math.min(2, devicePixelRatio || 1), c = canvas.getContext('2d', { willReadFrequently: true });
@@ -77,7 +76,6 @@
     const { data } = s.getImageData(0, 0, cols, rows), lum = new Float32Array(cols * rows), tones = P.tones(canvas), ramp = ' .,:;=+*#%@';
     for (let i = 0; i < lum.length; i++) lum[i] = (.3 * data[i * 4] + .59 * data[i * 4 + 1] + .11 * data[i * 4 + 2]) / 255;
     const sorted = Float32Array.from(lum).sort(), low = sorted[Math.floor(sorted.length * .03)], high = Math.max(low + .1, sorted[Math.floor(sorted.length * .97)]);
-    // white letters first then we splash color on them
     const rgb = tones.map(t => { c.fillStyle = t; return c.fillStyle.match(/[\da-f]{2}/g).map(v => parseInt(v, 16)); }), hues = s.createImageData(cols, rows), FAMILY = "Consolas,'Cascadia Mono',Menlo,monospace";
     c.scale(r, r); c.font = `bold 100px ${FAMILY}`; c.font = `bold ${cell * 100 / c.measureText('M').width}px ${FAMILY}`; c.textBaseline = 'middle'; c.fillStyle = '#fff';
     for (let y = 0, i = 0; y < rows; y++) {
@@ -138,7 +136,7 @@
     <dialog class="ca-dialog"></dialog>`;
 
   class App {
-    // phone line to the lock screen
+    // the app
     constructor(el, hooks) {
       P = window.lockParts;
       Object.assign(this, { el, hooks, charts: [], turn: 0, seconds: 0, idle: Date.now(), wrong: 0, sets: {} });
@@ -250,7 +248,7 @@
       this.rows(this.$('[data-name=security] tbody'), [...state.locks].sort((a, b) => b.at - a.at), l => `<tr><td>${day(l.at)}</td><td>${l.long < MIN ? Math.max(1, Math.round(l.long / 1000)) + ' s' : spell(l.long)}</td><td>${l.by}</td><td class="is-red">${l.wrong || ''}</td></tr>`);
     }
 
-    // the island no palm trees
+    // the island
     tell(text, name = 'note', alert = false) {
       if (!state.notices) return;
       const i = this.$('.ca-island'), t = this.$('.ca-tell'); clearTimeout(this.told);
@@ -266,7 +264,7 @@
     }
     unfold(on) { this.$('.ca-island').classList.toggle('is-open', on && state.widgets.island.length > 0); }
 
-    // runs every second like a gym bro
+    // every second
     tick() {
       this.seconds++; if (!state.fps) sim.step();
       if (!state.fps && this.seconds % 3 === 0) for (const a of state.apps) { a.cpu = clamp(a.cpu + (Math.random() - .5) * (a.cpu * .5 + .2), .1, 18); a.memory = Math.max(20, a.memory + (Math.random() - .5) * 3); }
@@ -291,7 +289,7 @@
     wallpaper() { const p = state.pictures.dashboard, c = this.$('.ca-wall'); paint(c, p, this.el.clientWidth, this.el.clientHeight); c.style.opacity = 1 - p.dim / 100; this.el.classList.toggle('has-wall', !!p.image); }
     islandPicture() { const p = state.pictures.island, i = this.$('.ca-island'), c = i.querySelector('canvas'); paint(c, p, i.clientWidth, i.clientHeight, .6); c.style.opacity = p.strength / 100 * .7; }
     saved() { const s = this.$('.ca-tabs [role=status]'); s.textContent = 'Saving'; clearTimeout(this.saving); this.saving = setTimeout(() => { s.textContent = 'Saved'; }, 420); }
-    apply() {                                                                   // spread the settings everywhere
+    apply() {
       const v = this.el.closest('.ls-view'), d = state.widgets.dashboard;
       if (v.dataset.tones !== state.theme) { v.dataset.tones = state.theme; P.dress(v); this.pictures(); }
       this.el.style.setProperty('--side', state.side); this.el.style.setProperty('--panel', state.glass ? state.solid + '%' : '100%'); this.$('.ca-island').style.borderRadius = state.corner + 'px'; this.el.classList.toggle('is-still', !state.panels);
@@ -299,7 +297,7 @@
       this.$$('[role=switch]').forEach(b => b.setAttribute('aria-checked', String(state[b.dataset.do])));
       this.facts(); this.now();
     }
-    // right knobs for the right tab
+    // settings
     studio() {
       const { tab, part } = state, kind = tab === 'theme' || tab === 'widgets' ? tab : 'picture', pic = state.pictures[tab], set = kind === 'picture' && tab === 'lock' ? part : 'picture';
       this.$$('[data-studio]').forEach(s => { s.hidden = s.dataset.studio !== kind; }); this.$('.ca-part').hidden = tab !== 'lock';
@@ -332,7 +330,6 @@
       }
       this.fitStage(); this.refresh();
     }
-    // refresh the baby
     refresh(glide = false) {
       const tab = state.tab, pic = state.pictures[tab]; if (!pic) return;
       const hole = this.stage.querySelector(tab === 'profile' || tab === 'island' ? '.ca-hole' : tab === 'dashboard' ? '.ls-wall' : '.ca-mini'), k = tab === 'dashboard' ? this.stage : hole, w = k.clientWidth, h = k.clientHeight, c = tab === 'lock' || tab === 'dashboard' ? this.stage.querySelector('.ls-wall') : hole.querySelector('canvas'), real = tab === 'lock' ? this.hooks.size().w : this.el.clientWidth;
@@ -348,7 +345,7 @@
       this.refresh();
     }
 
-    // popups the polite kind
+    // popups
     ask(html, done) {
       const d = this.dialog; d.innerHTML = `<form method="dialog">${html}</form>`; d.showModal();
       d.querySelector('form').onsubmit = e => { e.preventDefault(); const problem = done?.(Object.fromEntries([...d.querySelectorAll('[name]')].map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]))); if (typeof problem === 'string') d.querySelector('.ca-problem').textContent = problem; else d.close(); };
@@ -371,7 +368,7 @@
       });
     }
 
-    // what every button does
+    // buttons
     act(name) {
       const pic = state.pictures[state.tab], app = state.guarded.find(a => a.exe === state.chosen);
       ({
@@ -403,7 +400,6 @@
       t.querySelector('p').textContent = how === 'tray' ? 'C LOCK is in the tray.' : how === 'closed' ? 'C LOCK is closed.' : 'C LOCK is gone from this page.'; t.querySelector('.ca-traylist').hidden = how !== 'tray'; t.querySelector('button').textContent = how === 'removed' ? 'Bring it back' : 'Open dashboard'; this.now(); if (this.awake) t.querySelector('button').focus({ preventScroll: true });
     }
     back() { state.away = null; this.$('.ca-tray').hidden = true; this.el.classList.remove('is-away'); this.$('.ca-main').inert = this.$('.ca-side').inert = false; this.go(state.page, true); }
-    // you opened it so here is the gossip
     opened(session) {
       this.idle = Date.now();
       if (session) { state.locks.push(session); state.since = Date.now(); if (session.wrong) { this.$('.ca-gone span').textContent = session.wrong + (session.wrong === 1 ? ' wrong attempt' : ' wrong attempts') + (this.small ? '' : ' while the PC was locked.'); this.$('.ca-gone').hidden = false; } }
@@ -432,7 +428,7 @@
       el.addEventListener('keydown', e => { const r = e.target.closest?.('tr[data-key]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); state.chosen = r.dataset.key; this.fill(); } });
       const isle = this.$('.ca-island'); isle.addEventListener('pointerenter', e => { if (state.hover && e.pointerType === 'mouse') this.over = setTimeout(() => this.unfold(true), 160); }); isle.addEventListener('pointerleave', () => { clearTimeout(this.over); this.unfold(false); });
       isle.addEventListener('click', () => this.unfold(!isle.classList.contains('is-open'))); isle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.unfold(!isle.classList.contains('is-open')); } if (e.key === 'Escape') this.unfold(false); }); isle.addEventListener('blur', () => this.unfold(false));
-      // throw a picture here
+      // drop a picture
       const s = this.stage; let hold = null;
       s.addEventListener('dragover', e => { e.preventDefault(); s.classList.add('is-over'); }); s.addEventListener('dragleave', () => s.classList.remove('is-over')); s.addEventListener('drop', e => { e.preventDefault(); s.classList.remove('is-over'); this.choose(e.dataTransfer.files[0]); });
       s.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.lw')) return; const p = state.pictures[state.tab]; if (state.tab === 'lock' && state.part === 'widgets') return; hold = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, far: 0 }; s.setPointerCapture(e.pointerId); });

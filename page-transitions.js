@@ -1,4 +1,4 @@
-// fancy exit when you click a link
+// page exit
 (() => {
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let leaving=false,timer=0;
