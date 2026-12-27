@@ -2,88 +2,43 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#070809">
+  <meta name="theme-color" content="#0c0809">
   <meta name="description" content="C Kaan's portfolio: development, reverse engineering, C LOCK, and security work at Scientra.">
   <title>Kaan’s Portfolio</title>
-  <link rel="preload" as="image" href="assets/mono-yawn-24.webp"><link rel="preload" as="image" href="assets/natural-sakura.webp">
-  <link rel="icon" href="assets/favicon.svg?v=transparent-2" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="scene-v3.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="bitwall-viz.css"><link rel="stylesheet" href="modern.css?v=responsive-5">
-<link rel="stylesheet" href="opening.css?v=cached-5"><script src="opening.js?v=cached-5"></script>
-<link rel="stylesheet" href="refinement.css?v=responsive-5">
-<link rel="stylesheet" href="atmosphere.css?v=reveals-10">
+  <link rel="icon" href="assets/favicon.svg?v=ghoul-1" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css?v=24">
+  <link rel="stylesheet" href="kagune-intro.css?v=5"><script src="kagune-intro.js?v=44"></script>
 </head>
 <body class="portfolio-home">
-  <div class="opening-screen" id="opening-screen" role="dialog" aria-modal="true" aria-labelledby="opening-title"><h2 class="opening-title" id="opening-title" data-text="C KAAN">C KAAN</h2><div class="opening-art-stage" aria-hidden="true"><pre class="opening-art">⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠤⠤⠤⠤⣶⣀⣠⡀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠦⡸⣌⠧⡹⡜⣥⢒⡬⠭⣍⡒⠦⣆⡄⡀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠰⢌⢲⠱⣌⢚⡱⢜⡰⣋⠴⣋⠶⣩⢓⠦⣍⠳⢴⡠⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠀⡄⢠⢀⠂⠄⠂⠐⢠⠀⡄⣀⠀⡀⠀⢀⡎⠀⠉⠀⠀⠀⠁⠈⠈⠑⠈⠳⢩⠖⣥⢋⡞⣬⢫⡕⣙⠷⣔⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠠⢐⣨⣤⣵⣶⣶⣶⣿⣿⣿⣿⣿⣿⣿⣶⣶⣤⣕⣈⠼⢀⠀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠫⠔⡦⢳⡸⡱⢎⡜⡣⢦⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢄⣨⣴⣾⣿⠿⢿⣿⣿⣿⣿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣧⣔⡁⡂⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⠣⡱⢃⣏⠲⣱⠈⡇
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣵⣿⠿⣽⢾⣿⣿⣿⣶⢿⣶⣝⡾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣜⡀⢂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠫⡔⢫⡔⢰⡃
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣽⣿⣿⢯⣾⡿⢹⣮⡝⣿⣿⣷⣻⣿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠌⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠧⡈⠶⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⢸⣿⣿⣟⣾⢿⣡⣶⢭⡿⣦⢻⣿⣷⣻⣾⣿⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⢒⠤⡀⠄⡀⠀⠀⠀⠀⠀⠀⠀⠀⢐⡈⠁⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠂⠘⠛⠛⠘⠁⢀⠉⠄⣾⣿⣸⣿⣿⣿⡇⣿⢳⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣠⡣⢘⠠⢁⠂⡔⠠⠐⠀⠄⢀⠎⠀⠀⠀
-⠀⠀⠀⡀⠄⠐⠀⠀⠁⠂⠀⠀⠀⠀⠀⠈⠀⠈⠀⢁⢛⣧⢹⣿⣿⣿⠏⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⣿⣿⣿⣿⣿⣿⣧⢂⠅⢂⠁⠌⡡⢉⠐⢈⠎⠀⡈⠐⠠
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠀⠀⠀⠀⠀⠀⠈⠐⡀⣾⡟⣼⣿⣻⣿⢹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢟⣾⣿⣿⣿⣿⣿⣿⡟⠆⡘⠠⢈⠐⡀⢂⢈⡎⠀⡐⠠⠁⠂
-⠀⠀⡀⠀⠀⠀⠀⠀⠀⠀⢀⠂⠀⠀⠀⠀⠀⠀⠡⠀⣩⡅⣿⣿⣷⣿⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣫⣿⣿⣿⣿⣿⣿⣿⠟⢁⠘⡀⠃⠌⠒⢀⢂⡞⠀⠄⠠⢁⠂⡁
-⡀⠀⠀⡀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠠⢁⣾⢳⠃⣿⣿⣿⡇⣿⣿⢿⣿⣟⣻⣛⣻⣿⡿⢿⣿⠿⡿⣳⣿⣿⣿⣿⣿⣿⡿⠃⠀⠂⠐⠠⢁⠂⠌⢀⡎⠀⡀⢂⠁⠄⠂⠄
-⡙⠲⡁⠀⠀⠀⠀⠀⠐⠈⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⡞⣌⠻⡟⠻⢿⡿⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⢃⠹⠷⣾⣿⡿⠟⠋⠠⠀⠁⠀⡘⢀⠃⢌⠂⣞⠀⠤⠑⡂⢌⠰⠈⠄
-⢈⠱⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⣿⠟⣼⡟⠟⠁⠠⠸⣷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣵⢈⡐⠡⠀⠀⠀⠠⠈⠀⠀⠈⠀⢝⢢⢌⠀⣞⠀⠄⢂⠡⠘⡀⢆⠡⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡺⠢⣤⠴⠋⠀⠀⠀⠡⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡝⣿⣇⠠⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡨⢆⠃⡼⠁⡀⢀⠂⢀⠁⠠⢀⠂⠁
-⠀⠀⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠂⠁⠀⠀⠀⠀⠀⠁⠄⠡⢹⣿⣿⣿⣿⣿⣿⣿⣿⢻⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠓⡌⡼⠁⠊⢁⠠⣀⠆⠈⡐⠠⢈⠐
-⠀⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡶⢷⢆⣀⣀⠆⠃⠘⠀⠃⠸⣿⣿⣿⣿⣿⣿⣿⣟⣿⣿⡿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠟⡸⠰⠀⠀⢸⠃⠃⠀⠆⡀⢃⠀⠆
-⠀⠀⠈⠀⠀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢄⣨⡽⢱⣿⣿⣿⣿⣿⣿⣿⣜⢧⣻⢿⣿⣿⣿⣿⣿⣿⡿⣫⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⣐⡴⡲⢘⠤⠚⠀⠸⠀⡐⠈⠄⡐⠠⠈⠄
-⠀⠀⠁⡀⠂⠀⠀⠀⠀⠀⠆⠈⢀⡀⡴⣄⡸⢧⠻⠜⠻⠭⠝⢻⠿⣿⣿⣿⣷⣝⡺⣮⣝⣻⢿⣛⣭⠾⣽⠀⠀⠀⠀⠀⠀⡀⢔⠨⠚⣡⡰⠃⠈⠀⠀⠀⠀⡇⠀⠌⠐⡀⠡⠈⠄
-⠀⠈⢀⠀⠄⠐⠀⡀⢀⣀⢙⡒⡀⠑⡽⠊⠁⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠛⠉⠭⠭⠵⠾⠝⠯⠞⠣⠟⠞⠀⠀⠀⠀⣰⠌⢂⡡⠒⠉⣠⠁⠀⠀⠀⠀⠀⠀⠁⠀⠀⠀⠀⠡⠈⠄
-⠀⠠⠀⠀⠠⠐⢌⡐⢣⢘⠢⢍⠱⢡⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⢀⡀⠴⢙⠤⠚⠁⡀⠠⢰⠃⠀⠌⡐⢀⠀⠀⠀⢸⠀⠀⠀⠀⠀⠁⠂
-⠀⠀⠀⠐⠀⡉⠠⠐⠡⢊⠔⡌⢢⠃⠎⠤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠰⢤⣁⢙⡉⡔⠊⠁⠀⠀⠀⠈⢠⠃⠀⠌⠐⡀⠂⠌⢀⠀⠘⠀⠀⠀⠀⠀⠀⠁
-⠀⠀⠀⢀⠂⠠⠁⠌⡁⢂⠂⠌⡐⠌⡘⠠⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⠀⠀⠀⠀⠀⠀⢠⠃⠀⠈⠂⢄⠀⠡⠀⠂⡀⠁⡆⠀⠀⠀⠀⠀⠀
-⠀⠀⠠⠀⡀⠂⢁⠐⢀⠂⠌⡐⠠⠈⠄⡁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠃⠀⠀⠀⠀⠀⠈⠂⢄⠀⢀⠀⠃⠠⠀⠀⠀⠀⠀
-⠀⢀⠂⡐⠠⢈⠠⠐⢀⠈⠄⡐⠠⢁⠂⠄⠀⠀⠀⠀⠀⠀⣀⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠂⠀⠱⠀⠀⠀⢀⠀⠂
-⠀⢂⠐⠠⢁⠂⡐⠈⠄⡈⠐⠠⢁⠂⠌⠰⣆⡄⢠⣿⣿⠟⠋⠀⠀⠐⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠀⠀⡐⠠⠈⠀
-⠈⠤⢘⠠⢂⠂⠤⢁⠂⠄⢁⠂⠄⠪⢾⣯⢿⣇⣿⡿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡐⠀⡐⠈⠀
-⠈⢆⠡⢊⠄⡉⡐⠠⢈⠐⡀⢂⢠⣿⣿⣮⣻⣿⣟⡕⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠊⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠂⠄⠂⠄⡈⠄
-⠈⠆⡑⠂⠌⡐⢠⠁⢆⠂⡅⢢⠐⢝⣛⣛⣧⠵⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢂⠈⠄⡁⢂⠐⠠
-⠈⠆⠡⢈⠔⠨⢄⠩⡐⢌⠰⡁⠎⡐⠠⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⢊⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠄⢈⠀⡐⠠⠐⠠⢈⠐
-⠈⠠⢁⠢⠌⡡⢂⠅⢒⡈⠔⡀⠂⠄⠁⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡿⡯⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠠⢈⠐⠠⢀⠂⠐⡀⠡⢈⠐⠠⢈
-⠀⢀⠂⡐⠌⡐⢂⠘⠠⠐⠠⠀⢁⠀⠂⠄⠠⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⢀⠠⣀⣤⣤⣭⠀⣴⣿⣶⣿⢯⠊⠀⠀⣀⠀⡀⢀⢀⡀⢠⠀⠆⣁⠢⠁⡌⠐⠠⢀⠡⠐⡀⠂⠌⡐⠠
-⠀⠀⠠⠀⠂⠐⠠⠈⢀⠁⠠⢈⠀⠌⠐⢈⠠⠁⠌⠠⠀⠄⠠⠐⡈⢐⠠⢃⣶⣯⣻⣿⣿⣼⣾⣽⣿⡣⠁⠠⣀⠳⣌⢣⡑⢃⠆⡘⠤⢉⠔⡠⠂⡅⠄⢃⠁⡂⡐⠠⢀⠁⠂⠄⡁
-⠀⢈⠀⡐⠈⢀⠐⢀⠂⢈⠐⠠⢈⠐⢈⠠⠐⢈⠠⠁⠌⠠⢁⠂⡐⠠⠐⠰⡻⣿⣷⢿⡿⡼⢿⠛⠕⢁⠰⡁⢆⡱⢌⠦⡑⢊⠜⡠⢃⠌⢢⠐⡡⠐⠌⡠⢂⠡⠀⠅⠂⠌⡐⠠⠀
-⠀⠂⠠⢀⠐⠠⢈⠠⠐⠠⠈⡐⠠⢈⠠⠐⢈⠠⠐⠈⠄⡁⢂⠐⠠⢁⠘⡀⠊⠓⠒⢒⠚⢋⠉⠤⠘⡄⢣⠘⡤⢓⢎⡒⡉⢆⡘⢄⠣⡘⠤⢑⠠⡉⠔⡀⠆⡐⠉⠄⢃⡐⠠⢁⠂</pre></div><button class="opening-enter" type="button">Enter portfolio ↵</button></div>
+  <!-- opening movie bring popcorn -->
+  <div class="kg" id="opening-screen" role="dialog" aria-modal="true" aria-label="Opening: C Kaan" tabindex="-1" data-state="load"><canvas class="kg-canvas" aria-hidden="true"></canvas><div class="kg-copy" aria-hidden="true"><p class="kg-title" data-text="C KAAN">C KAAN</p></div><p class="kg-hint">Click to skip</p><button class="kg-button kg-sound" type="button" aria-pressed="false">Sound: off</button><button class="kg-button kg-enter" type="button">Enter portfolio ↵</button></div>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header"><a class="logo" href="#home" aria-label="C Kaan, home"><svg class="c-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h19v6H12v14h15v6H8v-4H4V7h4z" fill="currentColor"/></svg><span>Kaan</span></a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav></header>
+  <header class="header"><a class="logo" href="#home" aria-label="C Kaan, home"><svg class="c-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h19v6H12v14h15v6H8v-4H4V7h4z" fill="currentColor"/></svg><span>Kaan</span></a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav><button class="motion-toggle" type="button" aria-label="Pause animations" aria-pressed="false">Pause</button></header>
   <main id="main" tabindex="-1">
-    <section class="hero screen" id="home" aria-labelledby="hero-title" data-nav="home">
-      <canvas id="sakura-scene" aria-label="A dark sakura tree sways over a seated coder using a laptop" role="img"></canvas><span class="coder-name" id="coder-name">C KAAN</span>
-      <aside class="visitor-terminal" id="visitor-terminal" aria-label="Visitor greeting" hidden><div class="visitor-titlebar"><span aria-hidden="true">&gt;_</span><span>console.log</span></div><div class="visitor-output" id="visitor-output" aria-live="off"></div></aside>
-      <div class="hero-gradient" aria-hidden="true"></div><div class="scanlines" aria-hidden="true"></div>
-      <div class="hero-content container"><p class="screen-kicker">DEVELOPER / SECURITY</p><h1 id="hero-title">C KAAN</h1><div class="hero-actions"><a class="button primary" href="#projects">Explore projects <span aria-hidden="true">↗</span></a><a class="text-link" href="#skills">Skills &amp; profile <span aria-hidden="true">↓</span></a></div></div>
-      <a class="next-screen" href="#skills"><strong>SKILLS</strong><span aria-hidden="true">↓</span></a>
+    <!-- main page with the sad guy -->
+    <section class="hero screen" id="home" aria-labelledby="hero-title">
+      <div class="hero-content"><h1 id="hero-title" data-big>C KAAN</h1><p class="lead">I look for weaknesses in computer systems and turn what I find into practical tools.</p><div class="hero-actions"><a class="go" href="#projects">See my projects</a></div><div class="greeting"><aside class="visitor-terminal" id="visitor-terminal" aria-label="Visitor greeting" hidden><div class="visitor-output" id="visitor-output" aria-live="off"></div></aside></div></div>
+      <div class="stage" id="sakura-scene" role="img" aria-label="A white-haired figure, drawn with characters, sits bound to a chair on a checkered floor, with two red kagune rising from his back"></div>
     </section>
-    <section class="screen skills-screen" id="skills" aria-labelledby="skills-title" data-nav="skills">
-      <div class="skills-backdrop" aria-hidden="true"></div>
-      <div class="container screen-inner">
-        <div class="section-head"><p class="screen-kicker">PROFILE &amp; SKILLS</p><h2 id="skills-title">Skills &amp; <span>interests.</span></h2></div>
-        <div class="profile-intro">
-          <div><p class="eyebrow-label">WHO AM I</p></div>
-          <div class="profile-copy"><p>I’m a student at <strong>Bahçeşehir Science and Technology High School</strong>, mainly focused on software development, reverse engineering, and security.</p><p>I enjoy finding weaknesses in computer systems and turning those findings into practical tools. Anti-cheat research and emulation are particular interests of mine.</p></div>
-        </div>
-        <div class="capability-grid">
-          <article class="capability-panel" aria-labelledby="capabilities-title"><div class="capability-heading"><h3 id="capabilities-title">Skills</h3><span>HOW I WORK</span></div><ul class="capability-list"><li>OSINT</li><li>Problem solving</li><li>Teamwork</li><li>Research</li><li>Leadership</li><li>Adaptability</li><li>Independent work</li></ul></article>
-          <article class="capability-panel interests-panel" aria-labelledby="interests-title"><div class="capability-heading"><h3 id="interests-title">Interests</h3><span>WHAT I ENJOY</span></div><ul class="exploration-list"><li><span>Coding</span><small>Software &amp; tools</small></li><li><span>Reverse engineering</span><small>Systems from the inside</small></li><li><span>Game development</span><small>Interactive worlds</small></li><li><span>Anime &amp; games</span><small>Beyond the screen</small></li></ul></article>
-        </div>
-      </div><a class="next-screen" href="#projects"><strong>PROJECTS</strong><span aria-hidden="true">↓</span></a>
+    <!-- skills yes i can do stuff -->
+    <section class="screen" id="skills" aria-labelledby="skills-title">
+      <div class="split" data-part><div class="words"><h2 id="skills-title" data-big>Skills</h2><p class="lead">I’m a student at Bahçeşehir Science High School, mainly focused on software development, reverse engineering, and security. Anti-cheat research and emulation are particular interests of mine.</p></div><div class="picture"><canvas data-ascii="tree" role="img" aria-label="A sakura tree in red blossom, drawn with characters"></canvas></div></div>
+      <div class="lists" id="skills-lists" data-part><div><h3>What I’m good at</h3><ul><li>OSINT</li><li>Problem solving</li><li>Teamwork</li><li>Coding</li><li>Research</li><li>Leadership</li><li>Adaptability</li><li>Independent work</li></ul></div><div><h3>What I like</h3><ul class="two"><li>Coding<span>Software and tools</span></li><li>Reverse engineering<span>Systems from the inside</span></li><li>Game development<span>Interactive worlds</span></li><li>Anime and games<span>Beyond the screen</span></li></ul></div></div>
     </section>
-    <section class="screen project-gallery" id="projects" aria-labelledby="projects-title" data-nav="projects"><canvas class="ambient-scene" data-scene="datacenter" aria-hidden="true"></canvas><div class="section-grid-lines" aria-hidden="true"></div><div class="container screen-inner">
-      <div class="section-head"><p class="screen-kicker">SELECTED PROJECTS</p><h2 id="projects-title">Projects<span>.</span></h2></div>
-      <div class="project-collection">
-        <article class="portfolio-project c-lock-card"><a class="card-art c-lock-art" href="c-lock.html" aria-label="Explore C LOCK"><img src="assets/C-LOCK-dashboard.webp" alt="C LOCK desktop dashboard with CPU and memory charts" width="1000" height="650" decoding="async" loading="lazy"></a><div class="card-body"><span class="project-category">PERSONAL PROJECT</span><h3>C LOCK</h3><p>PC locking, application access, and a customizable Windows dashboard.</p><div class="tags"><span>C#</span><span>WPF</span><span>.NET 4.8</span></div><a class="card-link" href="c-lock.html">Open project <span aria-hidden="true">↗</span></a></div></article>
-        <article class="portfolio-project scientra-card" id="scientra"><div class="card-art scientra-art" aria-hidden="true"><img class="scientra-logo scientra-logo-provided" src="assets/scientra-brand.png" alt="" width="187" height="193" loading="lazy" decoding="async"><span>Scientra.</span></div><div class="card-body"><span class="project-category">TEAMWORK PROJECT</span><h3>Scientra</h3><p>Collaborative web, mobile, and security development.</p><div class="tags"><span>Web</span><span>Mobile</span><span>Security</span></div><a class="card-link" href="https://scientra.one/" target="_blank" rel="noopener noreferrer">Visit Scientra <span aria-hidden="true">↗</span></a></div></article>
-        <article class="portfolio-project bitwall-card" id="bitwall"><div class="card-art server-art" role="img" aria-label="Animated traffic inspection and server visualization"><div class="attack-source" aria-hidden="true"><span></span><span></span><span></span></div><div class="attack-paths" aria-hidden="true"><span><i></i><i></i></span><span><i></i><i></i></span><span><i></i><i></i></span></div><div class="filter-wall" aria-hidden="true">BW</div><div class="server-rack" aria-hidden="true"><span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span></div><div class="art-status"><span>REQUESTS</span><strong>BLOCKED · 403</strong><span>SERVER</span></div></div><div class="card-body"><span class="project-category">TEAMWORK · BY SCIENTRA</span><div class="project-title-row"><h3>BitWall</h3><span class="project-partner"><img src="assets/scientra-logo.png" alt="" width="21" height="24" loading="lazy" decoding="async">Scientra</span></div><div class="role-summary"><span>MY ROLE</span><strong>Junior Developer &amp; Bitwall Engineer</strong><p>Builds and hardens BitWall’s detection rules and backend engine, and helps keep the live threat dashboard accurate.</p></div><div class="tags"><span>WAF</span><span>Detection</span><span>Backend</span></div><a class="card-link" href="https://bitwall.scientra.one/" target="_blank" rel="noopener noreferrer">Visit BitWall <span aria-hidden="true">↗</span></a></div></article>
-      </div>
-    </div><a class="next-screen" href="#contact"><strong>CONTACT</strong><span aria-hidden="true">↓</span></a></section>
-    <section class="screen contact-screen" id="contact" aria-labelledby="contact-title" data-nav="contact"><canvas class="ambient-scene" data-scene="village" aria-hidden="true"></canvas><div class="section-grid-lines" aria-hidden="true"></div><div class="container screen-inner"><p class="screen-kicker">GET IN TOUCH</p><h2 id="contact-title">Let's <span>talk.</span></h2><p>Questions, ideas, or a project in mind? Send me an email.</p><a class="email" href="mailto:kaanyaxiz@icloud.com">kaanyaxiz@icloud.com <span aria-hidden="true">↗</span></a><div class="contact-socials"><a class="linkedin-link" href="https://www.linkedin.com/in/kaan-ya%C4%9F%C4%B1z-k%C3%BC%C3%A7%C3%BCk-478588443/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v18H4V3zm3 7v8h2v-8H7zm1-4a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 8 6zm3 4v8h2v-4.2c0-2 3-2 3 0V18h2v-4.7c0-3.6-4-4-5-2.2V10h-2z"/></svg><span>LinkedIn</span><span aria-hidden="true">↗</span></a></div></div><a class="next-screen" href="#home"><strong>BACK TO TOP</strong><span aria-hidden="true">↑</span></a></section>
+    <!-- projects aka my children -->
+    <section class="screen" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title" data-big>Projects</h2>
+      <article class="project split" id="bitwall"><div class="words"><h3 data-big>BitWall</h3><p class="role">Junior Developer &amp; Bitwall Engineer at Scientra</p><p>A web application firewall. I build and harden its detection rules and backend engine, and help keep the live threat dashboard accurate.</p><a class="go" data-strike="BitWall" href="https://bitwall.scientra.one/" target="_blank" rel="noopener noreferrer">Visit BitWall</a></div><div class="picture"><canvas data-wall role="img" aria-label="A brick wall, drawn with characters. A red kagune keeps stabbing at it; the bricks shake, but the wall holds"></canvas></div></article>
+      <article class="project split" id="c-lock"><div class="words"><h3 data-big>C LOCK</h3><p class="role">Personal project in C#, WPF and .NET 4.8</p><p>A lock screen for Windows with widgets you can drag, application locks, and a dashboard drawn with characters.</p><a class="go" data-strike="C LOCK" href="c-lock.html">Try C LOCK</a></div><div class="picture" data-lock><div class="lw-room"><canvas data-ascii="lock" role="img" aria-label="A padlock turning slowly, drawn with characters"></canvas></div></div></article>
+      <article class="project split" id="scientra"><div class="words"><h3 data-big>Scientra</h3><p>Collaborative web, mobile, and security development with a team.</p><a class="go" data-strike="Scientra" href="https://scientra.one/" target="_blank" rel="noopener noreferrer">Visit Scientra</a></div><div class="picture"><canvas data-ascii="mark" role="img" aria-label="The Scientra logo turning slowly, drawn with characters"></canvas></div></article>
+    </section>
+    <!-- contact please talk to me -->
+    <section class="screen contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-copy"><h2 id="contact-title" data-big>Let’s talk</h2><p class="lead">Questions, ideas, or a project in mind? Send me an email.</p><a class="email" href="mailto:kaanyaxiz@icloud.com">kaanyaxiz@icloud.com</a><a class="go" data-strike="LinkedIn" href="https://www.linkedin.com/in/kaan-ya%C4%9F%C4%B1z-k%C3%BC%C3%A7%C3%BCk-478588443/" target="_blank" rel="noopener noreferrer">Find me on LinkedIn</a></div>
+      <div class="sea"><canvas data-ascii="sea" role="img" aria-label="A red moon going down over water, drawn with characters"></canvas></div>
+      <div class="foot"><a class="go" href="#home">Back to top</a></div>
+    </section>
   </main>
-  <script src="main.js?v=reveals-10" defer></script><script src="page-transitions.js" defer></script><script src="sakura-scene.js?v=riverbank-8" defer></script><script src="ambient-scenes.js?v=efficient-5" defer></script><script src="bitwall-viz.js?v=efficient-5" defer></script><script src="welcome.js?v=console-title-7" defer></script>
+  <script src="main.js?v=chapters-7" defer></script><script src="page-transitions.js?v=print-1" defer></script><script src="assets/ascii/art.js?v=1" defer></script><script src="ascii.js?v=13" defer></script><script src="lock-screen.js?v=3" defer></script><script src="assets/ghoul/kaneki-plate.js?v=4" defer></script><script src="kagune-ascii.js?v=3" defer></script><script src="kaneki.js?v=21" defer></script><script src="bitwall.js?v=4" defer></script><script src="strike.js?v=7" defer></script><script src="welcome.js?v=console-title-7" defer></script>
 </body>
 </html>

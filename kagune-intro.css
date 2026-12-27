@@ -1,0 +1,37 @@
+.kg{display:none}
+html.intro-active,html.intro-active body{overflow:hidden!important}
+html.intro-active .kg,.kg.is-breaking{display:block;position:fixed;inset:0;z-index:1000;overflow:hidden;color:#efefef;background:#050505;user-select:none;-webkit-user-select:none;outline:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.kg[data-state="idle"]{cursor:crosshair}
+.kg.is-breaking{background:transparent;pointer-events:none}
+.kg.is-skipping{opacity:0;pointer-events:none;transition:opacity .35s linear}
+.kg-canvas{position:absolute;left:0;top:0;display:block}
+.kg-copy{position:absolute;left:max(48px,calc((100vw - 1120px)/2));top:50%;transform:translateY(-50%);pointer-events:none;opacity:0;transition:opacity .5s}
+.kg[data-state="idle"] .kg-copy{opacity:1}
+.kg.is-frozen .kg-copy,.kg.is-frozen .kg-hint{opacity:0!important;transition:none}
+.kg[data-state="strike"] .kg-copy{transition-duration:.12s}
+.kg-title{position:relative;margin:0;font:700 clamp(38px,6.4vw,96px)/1.05 'Silkscreen',monospace;letter-spacing:.02em;color:#f4f4f4;white-space:pre;text-shadow:0 0 18px #050505,0 0 4px #050505,4px 4px 0 #050505}
+.kg-title::before,.kg-title::after{content:attr(data-text);position:absolute;left:0;top:0;pointer-events:none;clip-path:inset(50% 0 50%);animation:kg-glitch 3.2s steps(1,end) infinite}
+.kg-title::before{color:#ff2f2f;animation-delay:-1.5s}
+.kg-title::after{color:#c23ab8;animation-direction:reverse}
+.kg-hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);margin:0;padding:8px 14px;font:12px/1.4 Consolas,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#e6e6e6;background:#050505d9;pointer-events:none;transition:opacity .3s}
+.kg-hint::after{content:'▋';margin-left:.5em;color:#ff3b30;animation:kg-blink 1.1s steps(1,end) infinite}
+.kg-button{position:absolute;bottom:28px;min-height:44px;padding:0 14px;border:0;background:#050505d9;color:#c4c4c4;font:12px/1.4 Consolas,Menlo,monospace;letter-spacing:.08em;cursor:pointer;transition:color .2s,opacity .3s}
+.kg-button:hover,.kg-button:focus-visible{color:#fff}
+.kg-button:focus-visible{outline:1px solid #ddd;outline-offset:3px}
+.kg-enter{right:32px}
+.kg-sound{left:32px}
+.kg:not([data-state="video"]) .kg-sound{visibility:hidden}
+.kg:is([data-state="load"],[data-state="strike"],[data-state="break"]) .kg-hint,.kg:is([data-state="strike"],[data-state="break"]) .kg-button{opacity:0;pointer-events:none}
+#main:focus{outline:none}
+@keyframes kg-blink{50%{opacity:0}}
+@keyframes kg-glitch{0%,8%,13%,42%,46%,72%,77%,100%{clip-path:inset(50% 0 50%);transform:none}9%{clip-path:inset(18% 0 61%);transform:translateX(-5px)}11%{clip-path:inset(66% 0 12%);transform:translateX(6px)}43%{clip-path:inset(43% 0 43%);transform:translateX(-7px)}45%{clip-path:inset(10% 0 76%);transform:translateX(4px)}73%{clip-path:inset(74% 0 7%);transform:translateX(5px)}75%{clip-path:inset(28% 0 56%);transform:translateX(-4px)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .kg-copy{left:0;right:0;top:auto;bottom:150px;transform:none;text-align:center}
+  .kg-title{display:inline-block;font-size:clamp(38px,12vw,72px)}
+  .kg-hint{bottom:88px}
+  .kg-button{bottom:max(22px,env(safe-area-inset-bottom))}
+  .kg-enter{right:16px}
+  .kg-sound{left:16px}
+}
+/* shake it but hide the edges */
+html.intro-active .kg:not(.is-breaking){box-shadow:0 0 0 30px #050505}

@@ -2,29 +2,46 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="C LOCK, a personal Windows desktop project for desktop locking, application access, and system monitoring.">
+  <meta name="theme-color" content="#0c0809">
+  <meta name="description" content="C LOCK by C Kaan | a personal Windows desktop project for locking, application access, and system monitoring.">
   <title>C LOCK | Kaan’s Portfolio</title>
-  <link rel="icon" href="assets/favicon.svg?v=transparent-2" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="scene-v3.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="modern.css?v=responsive-5"><link rel="stylesheet" href="refinement.css?v=responsive-5"><link rel="stylesheet" href="atmosphere.css?v=reveals-10"><link rel="stylesheet" href="case-page.css?v=modern-1">
+  <link rel="icon" href="assets/favicon.svg?v=ghoul-1" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css?v=24">
+  <link rel="stylesheet" href="c-lock-app.css?v=2">
 </head>
-<body class="portfolio-home case-page">
+<body class="case-page">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header"><a class="logo" href="index.html#home" aria-label="Kaan, home"><svg class="c-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h19v6H12v14h15v6H8v-4H4V7h4z" fill="currentColor"/></svg><span>Kaan</span></a><nav aria-label="Project navigation"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="index.html#projects">Portfolio</a></nav></header>
-  <main id="main" tabindex="-1">
-    <section class="case-intro case-section" id="overview" aria-labelledby="case-title">
-      <div class="case-halo" aria-hidden="true"></div>
-      <div class="container case-intro-grid">
-        <div class="case-intro-copy" data-case-reveal><a class="case-back" href="index.html#projects"><span aria-hidden="true">←</span> All projects</a><p class="case-eyebrow">PERSONAL PROJECT / WINDOWS</p><h1 id="case-title">C LOCK<span>.</span></h1><p class="case-summary">Desktop locking.<br>Application access.<br>A clearer view of your PC.</p><p class="case-description">A personal Windows app that brings a customizable lock screen, application controls, and system monitoring into one dashboard.</p><div class="case-actions"><a class="button primary" href="#features">Explore features <span aria-hidden="true">↓</span></a><a class="case-text-link" href="#screens">View app screens <span aria-hidden="true">↗</span></a></div></div>
-        <figure class="case-preview" data-case-reveal><a href="assets/C-LOCK-dashboard.png" target="_blank" rel="noopener noreferrer" aria-label="View full C LOCK dashboard image"><img src="assets/C-LOCK-dashboard.webp" width="1280" height="820" alt="C LOCK dashboard with CPU, memory, network, and application activity" fetchpriority="high" decoding="async"></a><figcaption><span>Dashboard</span><span>System overview</span></figcaption></figure>
+  <header class="header"><a class="logo" href="index.html#home" aria-label="C Kaan, home"><svg class="c-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h19v6H12v14h15v6H8v-4H4V7h4z" fill="currentColor"/></svg><span>Kaan</span></a><nav aria-label="Main navigation"><a href="index.html#skills">Skills</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav></header>
+  <main id="main">
+    <!-- clock main page -->
+    <section class="ls" aria-label="C LOCK and its lock screen">
+      <div class="ls-view" data-state="title" data-tones="ghoul">
+        <canvas class="ls-wall" aria-hidden="true" hidden></canvas>
+        <div class="ls-island"><span class="ls-who"><i>&gt;</i> <b>C LOCK</b> <i class="soft">/</i> guest</span><span class="ls-fact">Locked <b>0 s</b></span><span class="ls-note" role="status"></span></div>
+        <div class="ls-scene split">
+          <div class="words">
+            <h1 data-big>C LOCK</h1>
+            <div class="ls-faces">
+              <div class="is-shown" data-face="title"><p class="lead">A lock screen, application locks, and a system dashboard for Windows. Built in C# and WPF, and drawn with characters.</p><p class="ls-ways"><a class="go ls-start" href="#main">Lock the screen</a><button class="go ls-look" type="button">Dashboard</button></p></div>
+              <form data-face="locked" autocomplete="off" inert><p class="ls-date"></p><canvas class="ls-face" aria-hidden="true" hidden></canvas><p class="ls-ask">Enter your password</p><label for="demo-word">Password</label><input id="demo-word" name="demo-word" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Anything opens this one"><button class="ls-unlock" type="submit">Unlock</button></form>
+            </div>
+          </div>
+          <div class="picture"><div class="lw-room"><canvas data-ascii="lock" role="img" aria-label="A padlock turning slowly, drawn with characters"></canvas></div></div>
+        </div>
+        <div class="ls-desk" inert><div class="ls-desk-in"><div class="ls-app" role="group" aria-label="The dashboard of C LOCK"></div><canvas class="ls-sketch" aria-hidden="true"></canvas></div></div>
+        <div class="ls-foot">
+          <div data-foot="locked" inert><p>Drag the widgets or choose a look. Their values are examples.</p><div class="ls-looks" role="group" aria-label="Look of the widgets"><button type="button" data-pick="tiles">Tiles</button><button type="button" data-pick="panel">Panel</button><button type="button" data-pick="big">Big</button><button type="button" data-pick="line">Line</button></div></div>
+          <div data-foot="open" inert><p>Every page works. The numbers are examples.</p><button class="go ls-again" type="button">Lock again</button></div>
+        </div>
       </div>
-      <dl class="container case-facts"><div><dt>PLATFORM</dt><dd>Windows 10 / 11</dd></div><div><dt>LANGUAGE</dt><dd>C#</dd></div><div><dt>FRAMEWORK</dt><dd>WPF · .NET 4.8</dd></div><div><dt>PROJECT TYPE</dt><dd>Personal project</dd></div></dl>
     </section>
-    <section class="case-section case-features" id="features" aria-labelledby="features-title"><div class="container"><div class="case-section-head" data-case-reveal><div><p class="case-eyebrow">THE APPLICATION</p><h2 id="features-title">Access &amp;<br><span>system visibility.</span></h2></div><p>Locking and access controls alongside a practical view of system activity.</p></div><div class="case-feature-grid"><article data-case-reveal><span class="case-feature-tag">ACCESS</span><h3>Flexible sign-in</h3><p>Password, 12-word passphrase, and authenticator-code options.</p></article><article data-case-reveal><span class="case-feature-tag">CONTROL</span><h3>Application locks</h3><p>Manage access to selected applications on your Windows desktop.</p></article><article data-case-reveal><span class="case-feature-tag">VISIBILITY</span><h3>System dashboard</h3><p>CPU and memory charts, performance information, and recent application activity.</p></article><article data-case-reveal><span class="case-feature-tag">PERFORMANCE</span><h3>FPS mode</h3><p>Pause background collection to reduce resource usage when needed.</p></article></div><p class="case-scope">C LOCK adds a desktop lock layer. Windows sign-in remains the security boundary, and the native Windows lock is available separately.</p></div></section>
-    <section class="case-section case-screens" id="screens" aria-labelledby="screens-title"><div class="container"><div class="case-section-head" data-case-reveal><div><p class="case-eyebrow">APP SCREENS</p><h2 id="screens-title">Inside <span>C LOCK.</span></h2></div><p>Select a screen to open the full image.</p></div><div class="case-screen-grid"><figure data-case-reveal><a href="assets/C-LOCK-security.png" target="_blank" rel="noopener noreferrer" aria-label="Open full security settings screenshot"><img src="assets/C-LOCK-security.png" width="1280" height="820" alt="C LOCK security settings and sign-in options" loading="lazy" decoding="async"></a><figcaption><h3>Security settings</h3><p>Sign-in methods and lock preferences.</p></figcaption></figure><figure data-case-reveal><a href="assets/C-LOCK-app-locks.png" target="_blank" rel="noopener noreferrer" aria-label="Open full application locks screenshot"><img src="assets/C-LOCK-app-locks.png" width="1280" height="820" alt="C LOCK application access controls" loading="lazy" decoding="async"></a><figcaption><h3>Application locks</h3><p>Access controls for local applications.</p></figcaption></figure><figure class="case-screen-wide" data-case-reveal><a href="assets/C-LOCK-performance.png" target="_blank" rel="noopener noreferrer" aria-label="Open full performance screenshot"><img src="assets/C-LOCK-performance.png" width="1280" height="820" alt="C LOCK performance charts and resource usage" loading="lazy" decoding="async"></a><figcaption><h3>Performance</h3><p>System activity and resource monitoring.</p></figcaption></figure></div></div></section>
-    <section class="case-outro"><div class="container" data-case-reveal><p class="case-eyebrow">KEEP EXPLORING</p><h2>Explore <span>more projects.</span></h2><div class="case-actions"><a class="button primary" href="index.html#projects">Back to projects <span aria-hidden="true">↗</span></a><a class="case-text-link" href="index.html#contact">Get in touch <span aria-hidden="true">↗</span></a></div></div></section>
+    <!-- what even is this app -->
+    <section class="case-about"><div><h2 data-big>Overview</h2><p class="lead">C LOCK is a Windows desktop lock and access control app. You arrange its lock screen in a live preview; behind it are a system overview, performance charts, recent application activity, and application locks.</p></div>
+      <dl class="facts"><dt>Platform</dt><dd>Windows 10 / 11</dd><dt>Language</dt><dd>C#</dd><dt>Frameworks</dt><dd>WPF, .NET Framework 4.8</dd><dt>Type</dt><dd>Personal project</dd></dl></section>
+    <div class="features"><div><h3>Lock screen widgets</h3><p>Clock, CPU, memory, disk, battery, and time locked, in four looks. Drag them where you want them.</p></div><div><h3>Wallpapers in characters</h3><p>Any picture can become the wallpaper, as it is or drawn with letters.</p></div><div><h3>Flexible sign-in</h3><p>Password, 12-word passphrase, and authenticator-code options.</p></div><div><h3>Application locks</h3><p>Access control for selected local desktop applications.</p></div><div><h3>System dashboard</h3><p>A local view of CPU, memory, and application activity.</p></div><div><h3>FPS mode</h3><p>Pauses background collection to reduce resource usage.</p></div></div>
+    <!-- small boring text -->
+    <div class="note"><p>C LOCK adds a desktop lock layer. Windows sign-in remains the security boundary, and the native Windows lock is available separately.</p><a class="go" href="index.html#projects">Back to projects</a></div>
   </main>
-  <footer class="case-footer"><div class="container"><a href="index.html#home">Kaan’s Portfolio</a><span>C LOCK / PERSONAL PROJECT</span><a href="#overview">Back to top ↑</a></div></footer>
-  <script src="case-page.js?v=modern-1" defer></script><script src="page-transitions.js" defer></script>
+  <script src="page-transitions.js?v=print-1" defer></script><script src="assets/ascii/art.js?v=1" defer></script><script src="assets/ascii/pictures.js?v=1" defer></script><script src="ascii.js?v=13" defer></script><script src="c-lock-app.js?v=2" defer></script><script src="lock-screen.js?v=3" defer></script>
 </body>
 </html>

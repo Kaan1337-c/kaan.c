@@ -1,89 +1,48 @@
 (() => {
-  const sections = [...document.querySelectorAll('main > section[id]')];
+  // one scroll is one screen no crumbs
+  const sections = [...document.querySelectorAll('main > section[id]')].map(el => ({ el, pieces: [...el.querySelectorAll(':scope > .project[id], :scope > [data-part]')] }));
   if (!sections.length) return;
+  const split = () => sections.flatMap(({ el: section, pieces }) => pieces.length && section.offsetHeight > innerHeight * 1.2 ? pieces.map((el, i) => ({ el, section, id: i ? el.id : section.id, first: !i })) : [{ el: section, section, id: section.id }]);
+  let parts = split();
+  const partOf = hash => { const el = hash.length > 1 && document.getElementById(hash.slice(1)); return el ? parts.findIndex(part => part.id === el.id || part.el.contains(el)) : -1; };
   const root = document.documentElement;
   const links = [...document.querySelectorAll('.header nav a')];
-  const nav = document.querySelector('.header nav');
-  const indicator = document.createElement('span');
-  indicator.className = 'nav-current';
-  indicator.setAttribute('aria-hidden', 'true');
-  nav?.prepend(indicator);
-  function positionNav() {
-    const selected = links.find(link => link.getAttribute('aria-current') === 'location');
-    if (!selected || !nav) return;
-    indicator.style.setProperty('--nav-x', selected.offsetLeft + 'px');
-    indicator.style.setProperty('--nav-y', selected.offsetTop + 'px');
-    indicator.style.setProperty('--nav-width', selected.offsetWidth + 'px');
-    indicator.style.setProperty('--nav-height', selected.offsetHeight + 'px');
-    indicator.style.opacity = '1';
-    if (!indicator.classList.contains('is-ready')) requestAnimationFrame(() => indicator.classList.add('is-ready'));
-  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1024px) and (pointer: fine)');
+  const motionButton = document.querySelector('.motion-toggle');
   let bounds = [], active = 0, frame = 0, wheelTime = 0, wheelAmount = 0, consumed = false;
   let unlockAt = 0, focusTarget = null;
+  let paused = false;
+  try { paused = localStorage.getItem('portfolio-motion') === 'paused'; } catch {}
   document.body.classList.add('js-enhanced');
   function motionState() {
-    window.portfolioMotionPaused = reduced.matches;
-    root.dataset.motion = reduced.matches ? 'paused' : 'playing';
+    window.portfolioMotionPaused = paused || reduced.matches;
+    root.dataset.motion = window.portfolioMotionPaused ? 'paused' : 'playing';
+    if (motionButton) {
+      motionButton.setAttribute('aria-pressed', String(paused));
+      motionButton.setAttribute('aria-label', paused ? 'Resume animations' : 'Pause animations');
+      motionButton.textContent = paused ? 'Play' : 'Pause';
+    }
     document.dispatchEvent(new Event('portfolio:motion'));
   }
+  motionButton?.addEventListener('click', () => {
+    paused = !paused;
+    try { localStorage.setItem('portfolio-motion', paused ? 'paused' : 'playing'); } catch {}
+    motionState();
+  });
   motionState();
-  let lightTimer = 0;
-  const profile = document.getElementById('skills');
-  if (profile) {
-    profile.dataset.bioState = reduced.matches ? 'visible' : 'pending';
-    profile.querySelectorAll('.capability-list li').forEach((item,index) => item.style.setProperty('--item-delay', (.4 + index * .075) + 's'));
-    profile.querySelectorAll('.exploration-list li').forEach((item,index) => item.style.setProperty('--item-delay', (.52 + index * .09) + 's'));
-  }
-  const contact = document.getElementById('contact');
-  if (contact) {
-    contact.dataset.entryState = reduced.matches ? 'visible' : 'pending';
-    contact.querySelectorAll('.screen-inner > *').forEach((element,index) => element.style.setProperty('--contact-delay', (.1 + index * .13) + 's'));
-  }
-  const projects = document.getElementById('projects');
-  const projectCards = ['.bitwall-card','.c-lock-card','.scientra-card'].map(selector => projects?.querySelector(selector)).filter(Boolean);
-  const cardVisibility = new Map();
-  projectCards.forEach((card,index) => {
-    card.dataset.revealState = reduced.matches ? 'visible' : 'pending';
-    card.style.setProperty('--card-delay', (.12 + index * .16) + 's');
-  });
-  const cardObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-    cardVisibility.set(entry.target, entry.isIntersecting);
-    if (entry.isIntersecting && (projects?.classList.contains('is-lit') || reduced.matches)) entry.target.dataset.revealState = 'visible';
-  }), {threshold:.08});
-  projectCards.forEach(card => cardObserver.observe(card));
-  sections.forEach(section => {
-    const lighting = document.createElement('div');
-    lighting.className = 'scene-lighting';
-    lighting.setAttribute('aria-hidden', 'true');
-    ['ambient','beam','reflection'].forEach(type => {
-      const layer = document.createElement('span');
-      layer.className = 'scene-lighting__' + type;
-      lighting.append(layer);
-    });
-    section.append(lighting);
-  });
-  function illuminate(index) {
-    clearTimeout(lightTimer);
-    if (root.classList.contains('intro-active')) return;
-    sections.forEach((section, current) => section.classList.toggle('is-lit', current === index));
-    if (profile) profile.dataset.bioState = sections[index] === profile || reduced.matches ? 'visible' : 'pending';
-    if (contact) contact.dataset.entryState = sections[index] === contact || reduced.matches ? 'visible' : 'pending';
-    projectCards.forEach(card => {
-      if (reduced.matches || sections[index] === projects && cardVisibility.get(card)) card.dataset.revealState = 'visible';
-      else if (sections[index] !== projects) card.dataset.revealState = 'pending';
+  function measure() {
+    const now = parts[active]?.el;
+    parts = split();
+    if (now) active = Math.max(0, parts.findIndex(part => part.el === now || part.el.contains(now) || now.contains(part.el)));
+    bounds = parts.map(({ el, section, first }) => {
+      const top = section.offsetTop + (el === section || first ? 0 : el.offsetTop), end = section.offsetTop + (el === section ? 0 : el.offsetTop) + el.offsetHeight;
+      return { top, height: end - top };
     });
   }
-  function queueLighting(index) {
-    clearTimeout(lightTimer);
-    lightTimer = setTimeout(() => { if (!frame && nearest() === index) illuminate(index); }, 480);
-  }
-  function measure() { bounds = sections.map(section => ({ top: section.offsetTop, height: section.offsetHeight })); positionNav(); }
   function setActive(index) {
     active = index;
-    const section = sections[index];
-    section.classList.add('is-visible');
+    const { section } = parts[index];
     document.body.dataset.sectionTheme = section.id;
     links.forEach(link => {
       const selected = link.hash === '#' + section.id;
@@ -91,24 +50,16 @@
       if (selected) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    positionNav();
   }
   const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        if (!frame) { const index = sections.indexOf(entry.target); setActive(index); queueLighting(index); }
-      }
-    });
+    entries.forEach(entry => { if (!entry.isIntersecting || frame) return; const index = parts.findIndex(part => part.el === entry.target); if (index >= 0) setActive(index); });
   }, { rootMargin: '-35% 0px -35% 0px', threshold: 0 });
-  sections.forEach(section => observer.observe(section));
+  sections.forEach(({ el, pieces }) => [el, ...pieces].forEach(part => observer.observe(part)));
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
     root.classList.remove('is-section-scrolling');
-    clearTimeout(lightTimer);
     focusTarget = null;
-    queueLighting(nearest());
   }
   function nearest() {
     const point = scrollY + innerHeight * .4;
@@ -116,13 +67,12 @@
     return found < 0 ? active : found;
   }
   function go(index, keyboard = false, historyMode = 'push') {
-    if (index < 0 || index >= sections.length) return;
+    if (index < 0 || index >= parts.length) return;
     stop();
-    clearTimeout(lightTimer);
-    const target = sections[index];
+    const { el: target, id } = parts[index];
     const top = Math.min(bounds[index].top, document.documentElement.scrollHeight - innerHeight);
     const from = scrollY, distance = top - from;
-    const duration = reduced.matches ? 0 : Math.min(1350, 940 + Math.abs(distance) * .1);
+    const duration = reduced.matches ? 0 : Math.min(1150, 760 + Math.abs(distance) * .12);
     const start = performance.now();
     focusTarget = keyboard ? target : null;
     setActive(index);
@@ -130,9 +80,8 @@
     function settle() {
       frame = 0;
       root.classList.remove('is-section-scrolling');
-      illuminate(index);
       unlockAt = performance.now() + 100;
-      if (historyMode !== 'none' && location.hash !== '#' + target.id) history[historyMode === 'replace' ? 'replaceState' : 'pushState'](null, '', '#' + target.id);
+      if (historyMode !== 'none' && location.hash !== '#' + id) history[historyMode === 'replace' ? 'replaceState' : 'pushState'](null, '', '#' + id);
       if (focusTarget) {
         focusTarget.setAttribute('tabindex', '-1');
         focusTarget.focus({ preventScroll: true });
@@ -171,7 +120,7 @@
     const direction = Math.sign(delta), index = nearest();
     if (!direction || nestedScroll(event.target, direction) || !atEdge(index, direction)) return;
     const next = index + direction;
-    if (next < 0 || next >= sections.length) return;
+    if (next < 0 || next >= parts.length) return;
     event.preventDefault();
     if (Math.sign(wheelAmount) !== direction) wheelAmount = 0;
     wheelAmount += delta;
@@ -180,7 +129,7 @@
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('a[href^="#"]');
-    const index = link ? sections.findIndex(section => '#' + section.id === link.hash) : -1;
+    const index = link ? partOf(link.hash) : -1;
     if (index < 0) return;
     event.preventDefault();
     measure();
@@ -192,8 +141,8 @@
     if (event.target.closest('input,textarea,select,button,a,[contenteditable="true"]')) return;
     const direction = ['ArrowDown', 'PageDown', ' '].includes(event.key) ? (event.shiftKey ? -1 : 1) : ['ArrowUp', 'PageUp'].includes(event.key) ? -1 : 0;
     const index = nearest();
-    if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); go(event.key === 'Home' ? 0 : sections.length - 1, true); }
-    else if (direction && atEdge(index, direction) && index + direction >= 0 && index + direction < sections.length) {
+    if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); go(event.key === 'Home' ? 0 : parts.length - 1, true); }
+    else if (direction && atEdge(index, direction) && index + direction >= 0 && index + direction < parts.length) {
       event.preventDefault();
       if (!frame) go(index + direction, true);
     }
@@ -202,17 +151,21 @@
   addEventListener('pointerdown', stop, { passive: true });
   addEventListener('popstate', () => {
     measure();
-    const index = sections.findIndex(section => '#' + section.id === location.hash);
+    const index = partOf(location.hash);
     go(index < 0 ? 0 : index, false, 'none');
   });
-  addEventListener('resize', () => { stop(); measure(); }, { passive: true });
+  // window got resized nobody panic
+  let aligned = true;
+  addEventListener('scroll', () => { if (!frame) aligned = Math.abs(scrollY - (bounds[nearest()]?.top ?? 0)) < 5; }, { passive: true });
+  addEventListener('resize', () => {
+    stop(); measure();
+    if (aligned && desktop.matches && !root.classList.contains('intro-active')) scrollTo({ top: bounds[active].top, behavior: 'instant' });
+  }, { passive: true });
   new ResizeObserver(measure).observe(document.querySelector('main'));
   document.fonts.ready.then(measure);
-  document.addEventListener('portfolio:ready', () => { measure(); setActive(nearest()); illuminate(nearest()); });
-  addEventListener('scrollend', () => { if (!frame) illuminate(nearest()); }, {passive:true});
-  reduced.addEventListener('change', () => { stop(); motionState(); illuminate(nearest()); });
+  document.addEventListener('portfolio:ready', () => { measure(); setActive(nearest()); });
+  reduced.addEventListener('change', () => { stop(); motionState(); });
   addEventListener('pagehide', stop);
   measure();
   setActive(nearest());
-  queueLighting(nearest());
 })();
