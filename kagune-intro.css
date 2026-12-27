@@ -33,5 +33,4 @@ html.intro-active .kg,.kg.is-breaking{display:block;position:fixed;inset:0;z-ind
   .kg-enter{right:16px}
   .kg-sound{left:16px}
 }
-/* shake */
 html.intro-active .kg:not(.is-breaking){box-shadow:0 0 0 30px #050505}
