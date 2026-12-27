@@ -1626,8 +1626,15 @@ void main(){
 
   const safety = setTimeout(() => { if (state === 'load') skip(); }, 16000);
 
+  // you clicked before the page woke up respect
+  document.addEventListener('click', event => {
+    if (screen || !event.target.closest?.('.kg-enter')) return;
+    screen = document.getElementById('opening-screen');
+    skip();
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
-    if (disposed) return;
+    if (released) return;
     screen = document.getElementById('opening-screen');
     if (!screen) { dispose(); return; }
     canvas = screen.querySelector('.kg-canvas');
